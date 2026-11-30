@@ -34,6 +34,7 @@ import { registrarPartida, obtenerEstadisticasPuntaje, obtenerTopPuntajes, TopPu
 import { zoomActual } from '@/utils/marcoWeb';
 import { useGuardadoPartida } from '@/hooks/useGuardadoPartida';
 import { AvisoGuardadoPartida } from '@/components/juegos/AvisoGuardadoPartida';
+import { FondoModal } from '@/components/juegos/FondoModal';
 
 const TAM = 8;
 const PADDING_TABLERO = 5;
@@ -795,7 +796,7 @@ export default function BloquesScreen() {
       <PiezaFantasma pieza={piezaFantasma} tamano={tamanoCelda} x={fantasmaX} y={fantasmaY} />
 
       <Modal visible={showTutorial} transparent animationType="fade">
-        <View style={styles.modalOverlay}>
+        <FondoModal style={styles.modalOverlay}>
           <View style={styles.modalBox}>
             <LinearGradient colors={['#64B5F6', '#1565C0']} style={styles.modalIconWrap}>
               <Ionicons name="apps" size={36} color={Colors.white} />
@@ -816,11 +817,11 @@ export default function BloquesScreen() {
               <Text style={styles.modalBtnPrimaryText}>¡Entendido, a jugar!</Text>
             </TouchableOpacity>
           </View>
-        </View>
+        </FondoModal>
       </Modal>
 
       <Modal visible={fase === 'fin'} transparent animationType="fade">
-        <View style={styles.modalOverlay}>
+        <FondoModal style={styles.modalOverlay}>
           <View style={styles.modalBox}>
             <LinearGradient colors={esRecordNuevo ? ['#FFD54F', '#F57F17'] : ['#64B5F6', '#1565C0']} style={styles.modalIconWrap}>
               <Ionicons name={esRecordNuevo ? 'trophy' : 'checkmark-circle'} size={40} color={Colors.white} />
@@ -858,7 +859,7 @@ export default function BloquesScreen() {
               <Text style={styles.modalBtnSecondaryText}>Volver a Juegos</Text>
             </TouchableOpacity>
           </View>
-        </View>
+        </FondoModal>
       </Modal>
     </View>
   );

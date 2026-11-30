@@ -3,6 +3,7 @@ import { SpeakButton } from '@/components/common/SpeakButton';
 import { Colors, FontSizes, Radius, Spacing } from '@/constants/theme';
 import { useTutorial } from '@/hooks/useTutorial';
 import { registrarPartida } from '@/services/juegosService';
+import { FondoModal } from '@/components/juegos/FondoModal';
 import { useRouter } from 'expo-router';
 import React, { useCallback, useRef, useState } from 'react';
 import {
@@ -220,7 +221,7 @@ export default function MemotestScreen() {
 
       {/* Tutorial */}
       <Modal visible={showTutorial} transparent animationType="fade">
-        <View style={styles.overlay}>
+        <FondoModal style={styles.overlay}>
           <View style={styles.modal}>
             <Text style={styles.mIcon}>🃏</Text>
             <Text style={styles.mTitle}>¿Cómo se juega?</Text>
@@ -237,12 +238,12 @@ export default function MemotestScreen() {
               <Text style={styles.mBtnPrimaryTxt}>¡Entendido, a jugar!</Text>
             </TouchableOpacity>
           </View>
-        </View>
+        </FondoModal>
       </Modal>
 
       {/* Victoria */}
       <Modal visible={won} transparent animationType="fade">
-        <View style={styles.overlay}>
+        <FondoModal style={styles.overlay}>
           <View style={styles.modal}>
             <Text style={styles.mIcon}>🎉</Text>
             <Text style={styles.mTitle}>¡Ganaste!</Text>
@@ -254,7 +255,7 @@ export default function MemotestScreen() {
               <Text style={styles.mBtnSecondaryTxt}>Volver</Text>
             </TouchableOpacity>
           </View>
-        </View>
+        </FondoModal>
       </Modal>
     </View>
   );

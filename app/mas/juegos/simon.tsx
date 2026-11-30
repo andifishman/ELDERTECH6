@@ -3,6 +3,7 @@ import { SpeakButton } from '@/components/common/SpeakButton';
 import { Colors, FontSizes, Radius, Spacing } from '@/constants/theme';
 import { useTutorial } from '@/hooks/useTutorial';
 import { registrarPartida } from '@/services/juegosService';
+import { FondoModal } from '@/components/juegos/FondoModal';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import {
@@ -199,7 +200,7 @@ export default function SimonScreen() {
 
       {/* Tutorial */}
       <Modal visible={showTutorial} transparent animationType="fade">
-        <View style={styles.modalOverlay}>
+        <FondoModal style={styles.modalOverlay}>
           <View style={styles.modalBox}>
             <Text style={styles.modalIcon}>🎮</Text>
             <Text style={styles.modalTitle}>¿Cómo se juega?</Text>
@@ -215,12 +216,12 @@ export default function SimonScreen() {
               <Text style={styles.modalBtnPrimaryText}>¡Entendido, a jugar!</Text>
             </TouchableOpacity>
           </View>
-        </View>
+        </FondoModal>
       </Modal>
 
       {/* Modal game over */}
       <Modal visible={gameState === 'over'} transparent animationType="fade">
-        <View style={styles.modalOverlay}>
+        <FondoModal style={styles.modalOverlay}>
           <View style={styles.modalBox}>
             <Text style={styles.modalIcon}>😢</Text>
             <Text style={styles.modalTitle}>¡Error!</Text>
@@ -236,7 +237,7 @@ export default function SimonScreen() {
               <Text style={styles.modalBtnSecondaryText}>Volver</Text>
             </TouchableOpacity>
           </View>
-        </View>
+        </FondoModal>
       </Modal>
     </View>
   );

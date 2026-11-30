@@ -16,6 +16,7 @@ import { completarNivelPalabras, obtenerProgresoPalabras, usarPistaPalabras } fr
 import { ajustarPistas, encolarSincronizacion, guardarProgresoPalabras, leerProgresoPalabras, marcarNivelCompletado } from '@/utils/palabrasEstado';
 import { celdasDe, letrasPorCelda, obtenerNivelPalabras, PISTAS_POR_NIVEL, TOTAL_NIVELES_PALABRAS } from '@/utils/palabrasNiveles';
 import { hablar } from '@/utils/tts';
+import { FondoModal } from '@/components/juegos/FondoModal';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -682,7 +683,7 @@ export default function PalabrasJuegoScreen() {
 
       {/* Cómo se juega (la primera vez se muestra solo) */}
       <Modal visible={showTutorial} transparent animationType="fade">
-        <View style={styles.modalFondo}>
+        <FondoModal style={styles.modalFondo}>
           <View style={styles.modalCaja}>
             <Text style={styles.modalTitulo}>¿Cómo se juega?</Text>
             <Text style={styles.modalTexto}>
@@ -706,12 +707,12 @@ export default function PalabrasJuegoScreen() {
               <Text style={styles.modalEscucharTexto}>Escuchar</Text>
             </TouchableOpacity>
           </View>
-        </View>
+        </FondoModal>
       </Modal>
 
       {/* Nivel completado */}
       <Modal visible={terminado} transparent animationType="fade">
-        <View style={styles.modalFondo}>
+        <FondoModal style={styles.modalFondo}>
           <Confeti />
           <Animated.View style={[styles.modalCaja, { transform: [{ scale: modalEscala }] }]}>
             <Text style={styles.festejo}>🎉</Text>
@@ -729,7 +730,7 @@ export default function PalabrasJuegoScreen() {
               <Text style={styles.modalSecundarioTexto}>Ver todos los niveles</Text>
             </TouchableOpacity>
           </Animated.View>
-        </View>
+        </FondoModal>
       </Modal>
     </View>
   );

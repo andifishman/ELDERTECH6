@@ -353,6 +353,7 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.xs,
   },
   buscadorWrapper: {
+    minWidth: 0, // web: sin esto un campo de texto no se achica y empuja lo que tiene al lado fuera de la pantalla
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
@@ -365,6 +366,7 @@ const styles = StyleSheet.create({
   },
   buscadorIcon: { marginRight: Spacing.sm },
   buscador: {
+    minWidth: 0, // web: sin esto un campo de texto no se achica y empuja lo que tiene al lado fuera de la pantalla
     flex: 1,
     fontSize: Typography.size.md,
     color: Colors.text.primary,

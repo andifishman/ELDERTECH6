@@ -3,6 +3,7 @@ import { SpeakButton } from '@/components/common/SpeakButton';
 import { Colors, FontSizes, Radius, Spacing } from '@/constants/theme';
 import { useTutorial } from '@/hooks/useTutorial';
 import { registrarPartida } from '@/services/juegosService';
+import { FondoModal } from '@/components/juegos/FondoModal';
 import { useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
@@ -290,7 +291,7 @@ export default function ConexionesScreen() {
 
       {/* Tutorial */}
       <Modal visible={showTutorial} transparent animationType="fade">
-        <View style={styles.modalOverlay}>
+        <FondoModal style={styles.modalOverlay}>
           <View style={styles.modalBox}>
             <Text style={styles.modalIcon}>🔗</Text>
             <Text style={styles.modalTitle}>¿Cómo se juega?</Text>
@@ -310,12 +311,12 @@ export default function ConexionesScreen() {
               <Text style={styles.modalBtnPrimaryText}>¡Entendido, a jugar!</Text>
             </TouchableOpacity>
           </View>
-        </View>
+        </FondoModal>
       </Modal>
 
       {/* Modal resultado */}
       <Modal visible={gameResult !== null} transparent animationType="fade">
-        <View style={styles.modalOverlay}>
+        <FondoModal style={styles.modalOverlay}>
           <View style={styles.modalBox}>
             <Text style={styles.modalIcon}>{gameResult === 'won' ? '🎉' : '😢'}</Text>
             <Text style={styles.modalTitle}>{gameResult === 'won' ? '¡Ganaste!' : '¡Perdiste!'}</Text>
@@ -342,12 +343,12 @@ export default function ConexionesScreen() {
               <Text style={styles.modalBtnSecondaryText}>Volver</Text>
             </TouchableOpacity>
           </View>
-        </View>
+        </FondoModal>
       </Modal>
 
       {/* Modal de pista */}
       <Modal visible={showHintModal} transparent animationType="fade" onRequestClose={() => setShowHintModal(false)}>
-        <View style={styles.modalOverlay}>
+        <FondoModal style={styles.modalOverlay}>
           <View style={styles.modalBox}>
             <Text style={styles.modalIcon}>💡</Text>
             <Text style={styles.modalTitle}>Una de las categorías es:</Text>
@@ -356,7 +357,7 @@ export default function ConexionesScreen() {
               <Text style={styles.modalBtnPrimaryText}>Entendido</Text>
             </TouchableOpacity>
           </View>
-        </View>
+        </FondoModal>
       </Modal>
     </View>
   );
@@ -369,7 +370,8 @@ const styles = StyleSheet.create({
   instructionText: { fontSize: FontSizes.lg, color: Colors.textSecondary, lineHeight: 26 },
   bold: { fontWeight: 'bold', color: Colors.textPrimary },
 
-  topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', width: '100%' },
+  // flexWrap: en pantallas angostas "Pista" baja de renglón en vez de salirse de la pantalla
+  topRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, justifyContent: 'space-between', alignItems: 'center', width: '100%' },
   livesRow: { flexDirection: 'row', alignItems: 'center' },
   livesLabel: { fontSize: FontSizes.lg, color: Colors.textSecondary },
   lifeIcon: { fontSize: 26, marginHorizontal: 3 },
@@ -433,8 +435,7 @@ const styles = StyleSheet.create({
 
   modalOverlay: {
     flex: 1, backgroundColor: '#00000066',
-    alignItems: 'center', justifyContent: 'flex-start',
-    paddingTop: 130,
+    alignItems: 'center', justifyContent: 'center',
   },
   modalBox: {
     backgroundColor: Colors.white, borderRadius: Radius.lg,

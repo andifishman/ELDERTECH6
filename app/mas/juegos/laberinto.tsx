@@ -3,6 +3,7 @@ import { SpeakButton } from '@/components/common/SpeakButton';
 import { Colors, FontSizes, Radius, Spacing } from '@/constants/theme';
 import { useTutorial } from '@/hooks/useTutorial';
 import { registrarPartida } from '@/services/juegosService';
+import { FondoModal } from '@/components/juegos/FondoModal';
 import React, { useCallback, useRef, useState } from 'react';
 import {
   LayoutChangeEvent,
@@ -298,7 +299,7 @@ export default function LaberintoScreen() {
 
       {/* Tutorial */}
       <Modal visible={showTutorial} transparent animationType="fade">
-        <View style={styles.modalOverlay}>
+        <FondoModal style={styles.modalOverlay}>
           <View style={styles.modalBox}>
             <Text style={styles.modalIcon}>🌀</Text>
             <Text style={styles.modalTitle}>¿Cómo se juega?</Text>
@@ -321,12 +322,12 @@ export default function LaberintoScreen() {
               <Text style={styles.modalBtnText}>¡Entendido, a jugar!</Text>
             </TouchableOpacity>
           </View>
-        </View>
+        </FondoModal>
       </Modal>
 
       {/* Modal victoria */}
       <Modal visible={won} transparent animationType="fade">
-        <View style={styles.modalOverlay}>
+        <FondoModal style={styles.modalOverlay}>
           <View style={styles.modalBox}>
             <Text style={styles.modalIcon}>🎉</Text>
             <Text style={styles.modalTitle}>¡Saliste!</Text>
@@ -335,7 +336,7 @@ export default function LaberintoScreen() {
               <Text style={styles.modalBtnText}>Jugar de nuevo</Text>
             </TouchableOpacity>
           </View>
-        </View>
+        </FondoModal>
       </Modal>
     </View>
   );

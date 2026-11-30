@@ -47,6 +47,7 @@ import { obtenerNivelJardin, calcularEstrellasJardin, TOTAL_NIVELES_JARDIN } fro
 import { Colors as AppColors } from '@/constants/Colors';
 import { useGuardadoPartida } from '@/hooks/useGuardadoPartida';
 import { AvisoGuardadoPartida } from '@/components/juegos/AvisoGuardadoPartida';
+import { FondoModal } from '@/components/juegos/FondoModal';
 
 const FILAS = 6;
 const COLUMNAS = 6;
@@ -931,7 +932,7 @@ export default function JardinScreen() {
       </View>
 
       <Modal visible={showTutorial} transparent animationType="fade">
-        <View style={styles.modalOverlay}>
+        <FondoModal style={styles.modalOverlay}>
           <View style={styles.modalBox}>
             <LinearGradient colors={['#FF8A80', AppColors.status.errorDark]} style={styles.modalIconWrap}>
               <Ionicons name="flower" size={40} color={Colors.white} />
@@ -951,11 +952,11 @@ export default function JardinScreen() {
               <Text style={styles.modalBtnPrimaryText}>¡Entendido, a jugar!</Text>
             </TouchableOpacity>
           </View>
-        </View>
+        </FondoModal>
       </Modal>
 
       <Modal visible={fase === 'fin'} transparent animationType="fade">
-        <View style={styles.modalOverlay}>
+        <FondoModal style={styles.modalOverlay}>
           <View style={styles.modalBox}>
             {modoNivel ? (
               <>
@@ -1020,7 +1021,7 @@ export default function JardinScreen() {
               </>
             )}
           </View>
-        </View>
+        </FondoModal>
       </Modal>
     </View>
   );

@@ -127,10 +127,10 @@ function getFechaHoy() {
 }
 
 //parlante al lado del ícono de cada tarjeta — lee en voz alta de qué se trata la sección
-function BotonParlante({ item, onPress, compacto = false }: { item: MenuItem; onPress: (texto: string) => void; compacto?: boolean }) {
+function BotonParlante({ item, onPress, compacto = false, angosto = false }: { item: MenuItem; onPress: (texto: string) => void; compacto?: boolean; angosto?: boolean }) {
   return (
     <TouchableOpacity
-      style={[styles.parlanteBtn, compacto && styles.parlanteBtnCompacto]}
+      style={[styles.parlanteBtn, angosto && styles.parlanteBtnAngosto, compacto && styles.parlanteBtnCompacto]}
       onPress={() => onPress(item.audio)}
       activeOpacity={0.7}
       accessibilityRole="button"
@@ -143,29 +143,29 @@ function BotonParlante({ item, onPress, compacto = false }: { item: MenuItem; on
 }
 
 //botón "Novedades" arriba de la fecha — abre las noticias de la residencia y avisa cuántas no se leyeron
-function BotonNovedades({ onPress, onEscuchar }: { onPress: () => void; onEscuchar: (texto: string) => void }) {
+function BotonNovedades({ onPress, onEscuchar, angosto }: { onPress: () => void; onEscuchar: (texto: string) => void; angosto: boolean }) {
   const sinLeer = useNovedadesSinLeer();
   const detalle = sinLeer === 0 ? 'Sin novedades nuevas' : sinLeer === 1 ? '1 novedad nueva' : `${sinLeer} novedades nuevas`;
   const audio = `Novedades. Acá te enterás de las noticias de la residencia. ${sinLeer === 0 ? 'No tenés novedades nuevas.' : `Tenés ${detalle}.`}`;
 
   return (
     <TouchableOpacity
-      style={styles.novedadesCard}
+      style={[styles.novedadesCard, angosto && styles.novedadesCardAngosta]}
       onPress={onPress}
       activeOpacity={0.8}
       accessibilityRole="button"
       accessibilityLabel={`Novedades. ${detalle}`}
     >
-      <View style={styles.novedadesIcono}>
+      <View style={[styles.novedadesIcono, angosto && styles.novedadesIconoAngosto]}>
         <Image
           source={require('../assets/images/logo-novedades.png')}
-          style={styles.novedadesLogo}
+          style={[styles.novedadesLogo, angosto && styles.novedadesLogoAngosto]}
           resizeMode="contain"
           accessibilityElementsHidden
         />
       </View>
       <View style={styles.novedadesTextos}>
-        <Text style={styles.novedadesLabel}>Novedades</Text>
+        <Text style={styles.novedadesLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>Novedades</Text>
         {sinLeer > 0 ? (
           <View style={styles.novedadesBadge}>
             <Text style={styles.novedadesBadgeTexto}>{detalle}</Text>
@@ -175,7 +175,7 @@ function BotonNovedades({ onPress, onEscuchar }: { onPress: () => void; onEscuch
         )}
       </View>
       <TouchableOpacity
-        style={[styles.parlanteBtn, styles.novedadesParlante]}
+        style={[styles.parlanteBtn, angosto && styles.parlanteBtnAngosto, styles.novedadesParlante]}
         onPress={() => onEscuchar(audio)}
         activeOpacity={0.7}
         accessibilityRole="button"
@@ -200,6 +200,9 @@ export default function HomeScreen() {
   // Es la misma Home en todos los tamaños: tarjetas de a 2 por fila cuando la pantalla es angosta (celular) y
   // de a 3 cuando hay lugar (tablet, compu). Solo cambia la cantidad por fila; el zoom de marcoWeb hace el resto.
   const columnas = anchoPantalla >= 600 ? 3 : 2;
+  // Celulares angostos (< 380 px: iPhone SE/mini, Android viejos, ventanas finitas): las dos tarjetas de ancho
+  // completo y el encabezado usan íconos y márgenes más chicos para que los nombres entren enteros.
+  const angosto = anchoPantalla < 380;
   // Celulares muy angostos (< 340 px): ni 2 columnas entran con ícono + parlante, se achican un poco.
   const compacto = anchoPantalla < 340;
   // Solo celulares muy angostos: el nombre más grande que entra en la tarjeta (≈5,4 px de ancho por px de fuente), entre 17 y 22.
@@ -222,15 +225,15 @@ export default function HomeScreen() {
           {/* Botón bien visible — abre la guía "¿Cómo usar?" con explicaciones
               simples de cada sección de la aplicación. */}
           <TouchableOpacity
-            style={styles.comoUsarBtn}
+            style={[styles.comoUsarBtn, angosto && styles.comoUsarBtnAngosto]}
             onPress={() => router.push('/como-usar' as Href)}
             activeOpacity={0.8}
             accessibilityRole="button"
             accessibilityLabel="¿Cómo usar la aplicación? Abre una guía con explicaciones simples"
           >
-            <Text style={styles.comoUsarBtnTexto}>¿Cómo usar?</Text>
+            <Text style={[styles.comoUsarBtnTexto, angosto && styles.comoUsarBtnTextoAngosto]}>¿Cómo usar?</Text>
           </TouchableOpacity>
-          <Text style={styles.logoText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+          <Text style={styles.logoText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
             ElderTech
           </Text>
         </View>
@@ -243,11 +246,12 @@ export default function HomeScreen() {
         contentInsetAdjustmentBehavior="never"
       >
         {/* Novedades de la residencia */}
-        <BotonNovedades onPress={() => router.push('/novedades' as Href)} onEscuchar={speak} />
+        <BotonNovedades onPress={() => router.push('/novedades' as Href)} onEscuchar={speak} angosto={angosto} />
 
         {/* Welcome Section */}
         <View style={styles.welcomeSection}>
-          <Text style={styles.welcome} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>Hoy es {fecha}</Text>
+          {/* En pantallas angostas la fecha usa dos renglones antes que achicarse o cortarse con "…" */}
+          <Text style={styles.welcome} numberOfLines={angosto ? 2 : 1} adjustsFontSizeToFit minimumFontScale={0.7}>Hoy es {fecha}</Text>
         </View>
 
         {/* Large Horarios Card */}
@@ -256,12 +260,12 @@ export default function HomeScreen() {
           onPress={() => router.push(menuItems[0].route as Href)}
           activeOpacity={0.8}
         >
-          <View style={styles.largeCardInner}>
-            <View style={[styles.iconCircle, { backgroundColor: menuItems[0].iconBg }]}>
+          <View style={[styles.largeCardInner, angosto && styles.largeCardInnerAngosto]}>
+            <View style={[styles.iconCircle, angosto && styles.parlanteBtnAngosto, { backgroundColor: menuItems[0].iconBg }]}>
               <Text style={styles.largeCardIcon}>{menuItems[0].icon}</Text>
             </View>
-            <BotonParlante item={menuItems[0]} onPress={speak} />
-            <Text style={styles.largeCardLabel}>{menuItems[0].label}</Text>
+            <BotonParlante item={menuItems[0]} onPress={speak} angosto={angosto} />
+            <Text style={styles.largeCardLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{menuItems[0].label}</Text>
           </View>
         </TouchableOpacity>
 
@@ -440,7 +444,16 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   largeCardIcon: { fontSize: 30 },
-  largeCardLabel: { fontSize: 36, fontWeight: 'bold', color: '#FFFFFF' },
+  largeCardLabel: { flex: 1, fontSize: 36, fontWeight: 'bold', color: '#FFFFFF' },
+
+  // Pantallas angostas (< 380 px) — los botones siguen midiendo 48 pt
+  comoUsarBtnAngosto: { paddingHorizontal: 12 },
+  comoUsarBtnTextoAngosto: { fontSize: 18 },
+  novedadesCardAngosta: { gap: 8, padding: 10 },
+  novedadesIconoAngosto: { width: 44, height: 44 },
+  novedadesLogoAngosto: { width: 42, height: 42 },
+  parlanteBtnAngosto: { width: 48, height: 48, borderRadius: 24 },
+  largeCardInnerAngosto: { gap: 8 },
 
   // Medium Cards
   mediumRow: {

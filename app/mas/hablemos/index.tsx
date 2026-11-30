@@ -203,6 +203,7 @@ const styles = StyleSheet.create({
     minHeight: Spacing.touch.min,
   },
   buscadorInput: {
+    minWidth: 0, // web: sin esto un campo de texto no se achica y empuja lo que tiene al lado fuera de la pantalla
     flex: 1,
     fontSize: Typography.size.md,
     color: Colors.text.primary,

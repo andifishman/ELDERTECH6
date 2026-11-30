@@ -94,7 +94,7 @@ export function AppHeader({
             ]}
             numberOfLines={lineasTitulo}
             adjustsFontSizeToFit
-            minimumFontScale={0.85}
+            minimumFontScale={0.65}
           >
             {titulo}
           </Text>
