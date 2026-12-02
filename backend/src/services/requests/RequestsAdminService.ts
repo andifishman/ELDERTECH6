@@ -94,6 +94,21 @@ export async function eliminar(user: AuthUser, id: string): Promise<void> {
   });
 }
 
+/** Elimina varias solicitudes de la institución de quien llama. Los ids de otra institución simplemente no se tocan. */
+export async function eliminarVarios(user: AuthUser, ids: string[]): Promise<{ eliminadas: number }> {
+  const organizacionId = requireOrganizacionId(user);
+  const borradas = await repo.eliminarVarios(organizacionId, [...new Set(ids)]);
+  if (borradas.length > 0) {
+    await auditService.registrarAuditoria(user, {
+      accion: 'eliminar',
+      tabla: 'pedidos_sugerencias',
+      descripcion: `Eliminó ${borradas.length} solicitud${borradas.length === 1 ? '' : 'es'} de una vez`,
+      datosPrevios: { ids: borradas },
+    });
+  }
+  return { eliminadas: borradas.length };
+}
+
 /** Vuelve a intentar transcribir el audio ya guardado — descarga el archivo desde su URL pública. */
 export async function reintentarTranscripcion(id: string): Promise<PedidoSugerenciaConResidente> {
   const pedido = await repo.obtenerPorId(id);

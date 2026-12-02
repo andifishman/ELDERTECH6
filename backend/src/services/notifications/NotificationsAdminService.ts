@@ -2,6 +2,7 @@ import { HttpError } from '../../middlewares/errorHandler';
 import type { AuthUser } from '../../middlewares/auth';
 import * as repo from '../../repositories/notificationsRepository';
 import * as deviceTokensService from './DeviceTokensService';
+import * as deviceTokensRepo from '../../repositories/deviceTokensRepository';
 import { sendPushMessages, type ExpoPushMessage } from '../../providers/notifications/ExpoPushProvider';
 import { logger } from '../../logging/logger';
 import type { DestinoFiltro, DestinoTipo, Notification, NotificationInput, RecipientStats } from '../../providers/notifications/NotificationTypes';
@@ -89,7 +90,9 @@ async function ejecutarEnvio(notification: Notification): Promise<void> {
       title: notification.titulo,
       body: notification.mensaje,
       sound: notification.silenciosa ? null : notification.sonido ? 'default' : null,
-      priority: notification.prioridad === 'alta' ? 'high' : notification.prioridad === 'baja' ? 'default' : 'normal',
+      // Prioridad "normal" en Android = entrega diferida (Doze / ahorro de batería): en muchos celulares el aviso llega horas
+      // tarde o nunca. Solo "baja" va sin urgencia; el resto sale con prioridad alta.
+      priority: notification.prioridad === 'baja' ? 'default' : 'high',
       data: {
         notificationId: notification.id,
         pantallaDestino: notification.pantalla_destino ?? undefined,
@@ -99,6 +102,11 @@ async function ejecutarEnvio(notification: Notification): Promise<void> {
 
     try {
       const tickets = await sendPushMessages(mensajes);
+      // Dispositivos que Expo ya no reconoce: se dan de baja para no seguir mandándoles avisos al vacío.
+      const caidos = destinatarios
+        .filter((d) => d.device_token_id)
+        .flatMap((d, i) => (tickets[i]?.details?.error === 'DeviceNotRegistered' ? [d.device_token_id as string] : []));
+      await deviceTokensRepo.desactivarTokensPorId(caidos).catch(() => {});
       await Promise.all(
         destinatarios
           .filter((d) => d.device_token_id)

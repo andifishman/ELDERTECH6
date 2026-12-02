@@ -47,6 +47,13 @@ export const desactivarToken = withRepoLogging('deviceTokensRepository', 'desact
   if (error) throw new Error(`Error al desactivar el dispositivo: ${error.message}`);
 });
 
+/** Da de baja dispositivos por id (ej. Expo avisó `DeviceNotRegistered`: la app se desinstaló o el token venció). */
+export const desactivarTokensPorId = withRepoLogging('deviceTokensRepository', 'desactivarTokensPorId', async (ids: string[]): Promise<void> => {
+  if (ids.length === 0) return;
+  const { error } = await getSupabaseAdmin().from('device_tokens').update({ activo: false }).in('id', ids);
+  if (error) throw new Error(`Error al desactivar dispositivos: ${error.message}`);
+});
+
 /** Tokens activos de un conjunto de residentes — usado para armar el fanout de un envío. */
 export const findTokensActivosPorResidentes = withRepoLogging('deviceTokensRepository', 'findTokensActivosPorResidentes', async (residenteIds: string[]): Promise<DeviceToken[]> => {
   if (residenteIds.length === 0) return [];

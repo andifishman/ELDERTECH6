@@ -9,6 +9,7 @@ import { getCacheStore } from '../cache';
 import { requireAdmin, requireAuth } from '../middlewares/auth';
 import { HttpError } from '../middlewares/errorHandler';
 import { requireFamiliar } from '../middlewares/familia';
+import { requireFamiliasHabilitadas } from '../middlewares/familiasHabilitadas';
 import { requirePermission } from '../middlewares/permissions';
 import { rateLimit } from '../middlewares/rateLimit';
 import { asyncHandler } from '../utils/asyncHandler';
@@ -60,7 +61,7 @@ familiaAccesoRouter.post('/solicitar', limitePorIp(5, 3600), asyncHandler(acceso
 
 // ═══ App de familiares: /api/familia ═════════════════════════════════════════
 export const familiaRouter = Router();
-familiaRouter.use(requireAuth, requireFamiliar, rateLimit({ limit: 240, windowSeconds: 60 }));
+familiaRouter.use(requireAuth, requireFamiliasHabilitadas, requireFamiliar, rateLimit({ limit: 240, windowSeconds: 60 }));
 
 familiaRouter.get('/me', asyncHandler(controller.getMe));
 familiaRouter.get('/inicio', asyncHandler(controller.getInicio));
@@ -101,14 +102,15 @@ familiaRouter.post('/propuestas', escribir, asyncHandler(controller.postPropuest
 export const miFamiliaRouter = Router();
 miFamiliaRouter.use(requireAuth);
 
+// La lista NO corta con 403 en las instituciones sin familias: responde [] (la app vieja sigue mostrando Hablemos normal).
 miFamiliaRouter.get('/conversaciones', asyncHandler(controller.getHilosResidente));
-miFamiliaRouter.get('/conversaciones/:vinculoId/mensajes', asyncHandler(controller.getMensajesResidente));
-miFamiliaRouter.post('/conversaciones/:vinculoId/mensajes', escribir, asyncHandler(controller.postMensajeResidente));
-miFamiliaRouter.post('/conversaciones/:vinculoId/mensajes/audio', escribir, conSubida(subir.single('audio')), asyncHandler(controller.postMensajeAudioResidente));
+miFamiliaRouter.get('/conversaciones/:vinculoId/mensajes', requireFamiliasHabilitadas, asyncHandler(controller.getMensajesResidente));
+miFamiliaRouter.post('/conversaciones/:vinculoId/mensajes', requireFamiliasHabilitadas, escribir, asyncHandler(controller.postMensajeResidente));
+miFamiliaRouter.post('/conversaciones/:vinculoId/mensajes/audio', requireFamiliasHabilitadas, escribir, conSubida(subir.single('audio')), asyncHandler(controller.postMensajeAudioResidente));
 
 // ═══ Backoffice: /api/admin/familia ══════════════════════════════════════════
 export const familiaAdminRouter = Router();
-familiaAdminRouter.use(requireAuth, requireAdmin);
+familiaAdminRouter.use(requireAuth, requireAdmin, requireFamiliasHabilitadas);
 
 // Módulo "familiares": quién es familiar de quién
 familiaAdminRouter.get('/familiares', requirePermission('familiares', 'ver'), asyncHandler(admin.getFamiliares));

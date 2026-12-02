@@ -2,6 +2,7 @@ import { StatusCodes } from 'http-status-codes';
 import { HttpError } from '../../middlewares/errorHandler';
 import type { AuthUser } from '../../middlewares/auth';
 import { esCuentaProtegida } from '../../config/superAdmins';
+import { familiasAplicaA, MODULOS_DE_FAMILIAS } from '../../config/familias';
 import * as repo from '../../repositories/accessRepository';
 import * as auditService from '../audit/AuditService';
 
@@ -35,6 +36,13 @@ const TODOS_LOS_PERMISOS = (modulos: repo.Modulo[]): repo.PermisoModulo[] =>
 
 /** Lo que el backoffice necesita saber del usuario logueado para armar el menú y las pantallas. */
 export async function obtenerMisPermisos(user: AuthUser): Promise<PermisosPropios> {
+  const permisos = await permisosSinFiltrar(user);
+  // Institución sin familias (Ledor Vador): los módulos de familias no existen para nadie, ni siquiera para un super admin.
+  if (familiasAplicaA(user.organizacionId)) return permisos;
+  return { ...permisos, permisos: permisos.permisos.filter((p) => !MODULOS_DE_FAMILIAS.has(p.moduloId)) };
+}
+
+async function permisosSinFiltrar(user: AuthUser): Promise<PermisosPropios> {
   const modulos = await repo.listarModulos();
   // El super admin de institución también recibe todo (Accesos y Administradores incluidos); el alcance por institución lo aplican los servicios.
   if (limitadoAInstitucion(user)) {

@@ -1,5 +1,6 @@
 import { logger } from '../../logging/logger';
 import * as notifRepo from '../../repositories/notificationsRepository';
+import * as deviceTokensRepo from '../../repositories/deviceTokensRepository';
 import * as activitiesService from '../activities/ActivitiesService';
 import { getPushReceipts } from '../../providers/notifications/ExpoPushProvider';
 import { ejecutarEnvio } from './NotificationsAdminService';
@@ -70,6 +71,9 @@ export async function procesarRecibos(): Promise<{ chequeados: number }> {
       if (!recibo) return Promise.resolve(); // todavía no está listo — se reintenta en la próxima corrida
       if (recibo.status === 'ok') {
         return notifRepo.actualizarDestinatario(p.id, { estado: 'entregado', entregado_en: new Date().toISOString() });
+      }
+      if (recibo.details?.error === 'DeviceNotRegistered' && p.device_token_id) {
+        void deviceTokensRepo.desactivarTokensPorId([p.device_token_id]).catch(() => {});
       }
       return notifRepo.actualizarDestinatario(p.id, { estado: 'fallido', error_mensaje: recibo.message ?? recibo.details?.error ?? 'Error de entrega' });
     }),

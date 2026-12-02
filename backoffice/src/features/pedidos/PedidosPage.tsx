@@ -7,11 +7,11 @@
 // estado/tipo/sección/fecha, búsqueda de texto libre,
 // ordenamiento y sincronización en tiempo real.
 // ========================================
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { Search, Inbox, Mic, ChevronsUpDown, ChevronUp, ChevronDown } from 'lucide-react';
+import { Search, Inbox, Mic, ChevronsUpDown, ChevronUp, ChevronDown, Trash2 } from 'lucide-react';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -21,8 +21,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Button } from '@/components/ui/button';
 import { LoadingState, ErrorState } from '@/components/common/states';
 import { EmptyState } from '@/components/common/EmptyState';
+import { ConfirmDialog } from '@/components/common/ConfirmDialog';
+import { usePermisos } from '@/hooks/usePermisos';
 import { useRealtime } from '@/hooks/useRealtime';
-import { usePedidosLista } from './usePedidos';
+import { useEliminarPedidos, usePedidosLista } from './usePedidos';
 import { SECCIONES } from '@/types/database.types';
 import type { EstadoPedido, TipoPedido } from '@/services/pedidosService';
 
@@ -89,6 +91,24 @@ export function PedidosPage() {
 
   const { data, isLoading, isError, refetch } = usePedidosLista(filtros);
   useRealtime('pedidos_sugerencias', [['pedidos']]);
+
+  // Selección para borrar varias de una vez
+  const permisos = usePermisos('pedidos');
+  const eliminarVarios = useEliminarPedidos();
+  const [seleccionados, setSeleccionados] = useState<string[]>([]);
+  const [confirmarBorrado, setConfirmarBorrado] = useState(false);
+  const idsVisibles = useMemo(() => (data ?? []).map((p) => p.id), [data]);
+  // Si un filtro o un cambio en vivo saca filas de la lista, se sacan también de la selección (no se borra nada que no se vea).
+  useEffect(() => {
+    setSeleccionados((prev) => {
+      const visibles = prev.filter((id) => idsVisibles.includes(id));
+      return visibles.length === prev.length ? prev : visibles;
+    });
+  }, [idsVisibles]);
+  const todosMarcados = idsVisibles.length > 0 && seleccionados.length === idsVisibles.length;
+  const algunoMarcado = seleccionados.length > 0 && !todosMarcados;
+  const alternarUno = (id: string) => setSeleccionados((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  const alternarTodos = () => setSeleccionados(todosMarcados ? [] : idsVisibles);
 
   const toggleOrdenUsuario = () => setOrdenar((o) => (o === 'usuario_asc' ? 'usuario_desc' : 'usuario_asc'));
   const toggleOrdenFecha = () => setOrdenar((o) => (o === 'recientes' ? 'antiguos' : 'recientes'));
@@ -173,6 +193,18 @@ export function PedidosPage() {
         )}
       </div>
 
+      {permisos.puedeEliminar && seleccionados.length > 0 && (
+        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-accent/50 px-4 py-2.5">
+          <span className="text-sm font-medium text-foreground">
+            {seleccionados.length === 1 ? '1 solicitud seleccionada' : `${seleccionados.length} solicitudes seleccionadas`}
+          </span>
+          <Button variant="ghost" size="sm" onClick={() => setSeleccionados([])}>Quitar selección</Button>
+          <Button variant="destructive" size="sm" className="ml-auto" onClick={() => setConfirmarBorrado(true)}>
+            <Trash2 className="h-4 w-4" /> Eliminar seleccionadas
+          </Button>
+        </div>
+      )}
+
       <Card className="overflow-hidden">
         {isLoading ? (
           <LoadingState />
@@ -184,9 +216,21 @@ export function PedidosPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <Table className="min-w-[900px]">
+            <Table className="min-w-[940px]">
               <TableHeader>
                 <TableRow>
+                  {permisos.puedeEliminar && (
+                    <TableHead className="w-10">
+                      <input
+                        type="checkbox"
+                        aria-label="Seleccionar todas las solicitudes"
+                        className="h-4 w-4"
+                        checked={todosMarcados}
+                        ref={(el) => { if (el) el.indeterminate = algunoMarcado; }}
+                        onChange={alternarTodos}
+                      />
+                    </TableHead>
+                  )}
                   <TableHead>Tipo</TableHead>
                   <TableHead>Estado</TableHead>
                   <TableHead>
@@ -211,7 +255,18 @@ export function PedidosPage() {
                 {data.map((p) => {
                   const info = TIPOS_INFO[p.tipo];
                   return (
-                    <TableRow key={p.id} className="cursor-pointer" onClick={() => navigate(`/pedidos/${p.id}`)}>
+                    <TableRow key={p.id} className="cursor-pointer" data-state={seleccionados.includes(p.id) ? 'selected' : undefined} onClick={() => navigate(`/pedidos/${p.id}`)}>
+                      {permisos.puedeEliminar && (
+                        <TableCell className="w-10" onClick={(e) => e.stopPropagation()}>
+                          <input
+                            type="checkbox"
+                            aria-label={`Seleccionar "${p.titulo}"`}
+                            className="h-4 w-4"
+                            checked={seleccionados.includes(p.id)}
+                            onChange={() => alternarUno(p.id)}
+                          />
+                        </TableCell>
+                      )}
                       <TableCell><span className="whitespace-nowrap">{info.emoji} {info.label}</span></TableCell>
                       <TableCell><Badge variant={ESTADO_BADGE[p.estado]}>{ESTADO_LABEL[p.estado]}</Badge></TableCell>
                       <TableCell className="font-medium text-foreground">
@@ -236,6 +291,23 @@ export function PedidosPage() {
           </div>
         )}
       </Card>
+
+      <ConfirmDialog
+        abierto={confirmarBorrado}
+        onOpenChange={setConfirmarBorrado}
+        titulo={seleccionados.length === 1 ? '¿Eliminar 1 solicitud?' : `¿Eliminar ${seleccionados.length} solicitudes?`}
+        descripcion="Se borran para siempre. Esta acción no se puede deshacer."
+        textoConfirmar="Eliminar"
+        cargando={eliminarVarios.isPending}
+        onConfirmar={() =>
+          eliminarVarios.mutate(seleccionados, {
+            onSuccess: () => {
+              setSeleccionados([]);
+              setConfirmarBorrado(false);
+            },
+          })
+        }
+      />
     </div>
   );
 }

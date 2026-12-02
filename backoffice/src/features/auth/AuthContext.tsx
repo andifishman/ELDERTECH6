@@ -24,12 +24,16 @@ interface AuthState {
   esSuperAdmin: boolean;
   /** ¿Puede el usuario hacer `accion` dentro de `modulo`? La UI lo usa para mostrar u ocultar; el backend lo verifica igual. */
   puede: (modulo: ModuloId, accion?: AccionModulo) => boolean;
+  /** ¿La institución activa usa las funcionalidades de familias? (Ledor Vador no.) Hasta cargar los permisos, false. */
+  familiasHabilitadas: boolean;
   /** Módulos que el usuario puede ver */
   modulosVisibles: string[];
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
   actualizarPerfil: (data: { nombre_completo?: string; avatar_url?: string }) => Promise<void>;
 }
+
+const MODULOS_DE_FAMILIAS: readonly ModuloId[] = ['familiares', 'familia_contenido', 'familia_comunicacion'];
 
 const AuthContext = React.createContext<AuthState | undefined>(undefined);
 
@@ -166,6 +170,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const puede = React.useCallback(
     (modulo: ModuloId, accion: AccionModulo = 'ver') => {
+      // Los módulos de familias solo existen en las instituciones que las usan: el backend no los manda (ni a un super admin)
+      // cuando la institución no tiene familias (ej. Ledor Vador). Hasta que lleguen los permisos no se muestran.
+      if (MODULOS_DE_FAMILIAS.includes(modulo) && !misPermisos?.permisos.some((p) => p.moduloId === modulo)) return false;
       if (esSuperAdmin) return true;
       const p = misPermisos?.permisos.find((x) => x.moduloId === modulo);
       if (!p || !p.ver) return false; // sin "ver" no se puede nada más
@@ -188,6 +195,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     cargandoPermisos,
     esSuperAdmin,
     puede,
+    familiasHabilitadas: misPermisos?.permisos.some((p) => p.moduloId === 'familiares') ?? false,
     modulosVisibles,
     signIn,
     signOut,

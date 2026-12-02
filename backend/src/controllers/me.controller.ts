@@ -1,5 +1,6 @@
 import type { Request, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
+import { familiasAplicaA } from '../config/familias';
 import * as residentsRepo from '../repositories/residentsRepository';
 import * as organizacionesRepo from '../repositories/organizacionesRepository';
 import { requireResidenteId } from '../utils/validators';
@@ -17,5 +18,5 @@ export async function postConexion(req: Request, res: Response): Promise<void> {
 export async function getBranding(req: Request, res: Response): Promise<void> {
   const organizacionId = req.user?.organizacionId;
   const organizacion = organizacionId ? await organizacionesRepo.obtenerActiva(organizacionId) : null;
-  res.json({ nombre: organizacion?.nombre ?? null, colorPrincipal: organizacion?.colorPrincipal ?? null });
+  res.json({ nombre: organizacion?.nombre ?? null, colorPrincipal: organizacion?.colorPrincipal ?? null, familiasHabilitadas: familiasAplicaA(organizacionId) });
 }

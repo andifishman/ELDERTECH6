@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Menu, Bell, Sun, Moon, Calendar, GraduationCap, Users, Pencil, Plus } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { useTema } from '@/hooks/useTema';
+import { useAuth } from '@/features/auth/AuthContext';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -42,33 +43,64 @@ interface TopbarProps {
   onAbrirMenu: () => void;
 }
 
+/** Marca de tiempo en ms de un valor guardado (ISO) — null si no hay o está roto. Se compara siempre como número, nunca como texto. */
+function aMs(valor: string | null | undefined): number | null {
+  if (!valor) return null;
+  const ms = Date.parse(valor);
+  return Number.isNaN(ms) ? null : ms;
+}
+
+function leer(clave: string): string | null {
+  try { return localStorage.getItem(clave); } catch { return null; }
+}
+
+function guardar(clave: string, valor: string): void {
+  try { localStorage.setItem(clave, valor); } catch { /* sin almacenamiento: el contador no se recuerda */ }
+}
+
 export function Topbar({ titulo, subtitulo, onAbrirMenu }: TopbarProps) {
   const { tema, alternar } = useTema();
-  const [notifVistas, setNotifVistas] = useState<string | null>(() => {
-    try { return localStorage.getItem('backoffice_notif_vista'); } catch { return null; }
-  });
-  const [limpiadoEn, setLimpiadoEn] = useState<string | null>(() => {
-    try { return localStorage.getItem('backoffice_notif_limpiado'); } catch { return null; }
-  });
+  const { perfil } = useAuth();
+  const miId = perfil?.id ?? null;
+  // Las marcas se guardan por usuario: dos cuentas en la misma PC no se pisan el "ya lo vi".
+  const claveVista = `backoffice_notif_vista:${miId ?? 'anon'}`;
+  const claveLimpiado = `backoffice_notif_limpiado:${miId ?? 'anon'}`;
+  const [notifVistas, setNotifVistas] = useState<string | null>(() => leer(claveVista));
+  const [limpiadoEn, setLimpiadoEn] = useState<string | null>(() => leer(claveLimpiado));
   const notif = useNotificaciones();
 
+  // Al cambiar de usuario se vuelven a leer sus marcas.
+  useEffect(() => {
+    setNotifVistas(leer(claveVista));
+    setLimpiadoEn(leer(claveLimpiado));
+  }, [claveVista, claveLimpiado]);
+
   const logs = notif.data ?? [];
-  // Solo mostrar logs posteriores al último limpiado
-  const logsVisibles = logs.filter((l) => !limpiadoEn || l.created_at > limpiadoEn);
-  // Badge: logs visibles que no fueron vistos aún
-  const umbral = limpiadoEn && notifVistas
-    ? (limpiadoEn > notifVistas ? limpiadoEn : notifVistas)
-    : (limpiadoEn ?? notifVistas);
-  const noVistas = logsVisibles.filter((l) => !umbral || l.created_at > umbral).length;
+  const limiteLimpiado = aMs(limpiadoEn);
+  // Solo mostrar logs posteriores al último "Limpiar todo"
+  const logsVisibles = logs.filter((l) => limiteLimpiado === null || Date.parse(l.created_at) > limiteLimpiado);
+
+  // Primera vez en este navegador: lo que ya pasó antes NO es "nuevo". Sin esto el contador arrancaba siempre en el tope
+  // (todo el historial reciente contaba como sin ver) y se quedaba así hasta abrir la campana.
+  useEffect(() => {
+    if (!notif.isSuccess || !miId || leer(claveVista)) return;
+    const base = logs.length > 0 ? logs.reduce((max, l) => (l.created_at > max ? l.created_at : max), logs[0].created_at) : new Date().toISOString();
+    guardar(claveVista, base);
+    setNotifVistas(base);
+  }, [notif.isSuccess, miId, claveVista, logs]);
+
+  // Badge: cambios hechos por OTRAS personas, posteriores a lo último que se vio o limpió. Lo que hizo uno mismo no es una alerta.
+  const umbral = Math.max(aMs(notifVistas) ?? 0, limiteLimpiado ?? 0);
+  const noVistas = !miId || !notifVistas && limiteLimpiado === null
+    ? 0
+    : logsVisibles.filter((l) => l.usuario_id !== miId && Date.parse(l.created_at) > umbral).length;
 
   const limpiarNotificaciones = () => {
     const ahora = new Date().toISOString();
     setLimpiadoEn(ahora);
     setNotifVistas(ahora);
-    try {
-      localStorage.setItem('backoffice_notif_limpiado', ahora);
-      localStorage.setItem('backoffice_notif_vista', ahora);
-    } catch {}
+    guardar(claveLimpiado, ahora);
+    guardar(claveVista, ahora);
   };
 
   return (
@@ -108,7 +140,7 @@ export function Topbar({ titulo, subtitulo, onAbrirMenu }: TopbarProps) {
             if (open && logsVisibles.length > 0) {
               const ts = logsVisibles[0].created_at;
               setNotifVistas(ts);
-              try { localStorage.setItem('backoffice_notif_vista', ts); } catch {}
+              guardar(claveVista, ts);
             }
           }}>
             <DropdownMenuTrigger

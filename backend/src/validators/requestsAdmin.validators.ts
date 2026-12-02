@@ -14,3 +14,8 @@ export const listarQuerySchema = z.object({
 export const actualizarEstadoSchema = z.object({
   estado: z.enum(['pendiente', 'en_proceso', 'resuelta']),
 });
+
+/** Borrado en lote desde el backoffice: hasta 200 solicitudes por vez, sin repetidos. */
+export const eliminarVariosSchema = z.object({
+  ids: z.array(z.string().uuid()).min(1, 'Elegí al menos una solicitud.').max(200, 'Se pueden eliminar hasta 200 por vez.'),
+});

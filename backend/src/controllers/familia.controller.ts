@@ -1,4 +1,5 @@
 import type { Request, Response } from 'express';
+import { familiasAplicaA } from '../config/familias';
 import { StatusCodes } from 'http-status-codes';
 import { z } from 'zod';
 import { HttpError } from '../middlewares/errorHandler';
@@ -173,6 +174,11 @@ export async function postPropuesta(req: Request, res: Response): Promise<void> 
 // ─── App de residentes: "Mi familia" ─────────────────────────────────────────
 
 export async function getHilosResidente(req: Request, res: Response): Promise<void> {
+  // Institución sin familias (Ledor Vador): no hay conversaciones con familiares, y no es un error.
+  if (!familiasAplicaA(req.user?.organizacionId)) {
+    res.json([]);
+    return;
+  }
   res.json(await comunicacionService.hilosDelResidente(requireUser(req)));
 }
 

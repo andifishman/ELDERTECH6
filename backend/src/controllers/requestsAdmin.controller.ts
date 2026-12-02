@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 import * as requestsAdminService from '../services/requests/RequestsAdminService';
-import { actualizarEstadoSchema, listarQuerySchema } from '../validators/requestsAdmin.validators';
+import { actualizarEstadoSchema, eliminarVariosSchema, listarQuerySchema } from '../validators/requestsAdmin.validators';
 import { requireUuidParam, requireUser } from '../utils/validators';
 import { StatusCodes } from 'http-status-codes';
 
@@ -22,6 +22,11 @@ export async function patchEstado(req: Request, res: Response): Promise<void> {
 export async function deletePedido(req: Request, res: Response): Promise<void> {
   await requestsAdminService.eliminar(requireUser(req), requireUuidParam(req, 'id'));
   res.status(StatusCodes.NO_CONTENT).end();
+}
+
+export async function postEliminarVarios(req: Request, res: Response): Promise<void> {
+  const { ids } = eliminarVariosSchema.parse(req.body);
+  res.json(await requestsAdminService.eliminarVarios(requireUser(req), ids));
 }
 
 export async function postReintentarTranscripcion(req: Request, res: Response): Promise<void> {

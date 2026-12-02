@@ -36,6 +36,15 @@ const TIPOS: TipoInfo[] = [
   { id: 'recomendacion_pelicula', emoji: '🎬', label: 'Recomendación de película', color: Colors.brand.red },
 ];
 
+/** Ejemplo gris del campo "Título", según lo que se esté enviando. */
+const EJEMPLO_TITULO: Record<TipoPedido, string> = {
+  pedido: 'Ej: Quiero ver Titanic',
+  comentario: 'Ej: Me gustó mucho la música de hoy',
+  sugerencia: 'Ej: Pasar la película Titanic',
+  actividad_propuesta: 'Ej: Una tarde de tango y baile',
+  recomendacion_pelicula: 'Ej: Titanic',
+};
+
 const ESTADO_INFO: Record<EstadoPedido, { label: string; color: string; bg: string }> = {
   pendiente: { label: 'Pendiente', color: '#B26A00', bg: '#FFF3E0' },
   en_proceso: { label: 'En proceso', color: '#0D47A1', bg: '#E3F2FD' },
@@ -223,7 +232,7 @@ export default function PedidosScreen() {
           style={styles.input}
           value={titulo}
           onChangeText={setTitulo}
-          placeholder="Ej: Falta agua en la habitación"
+          placeholder={EJEMPLO_TITULO[tipo]}
           placeholderTextColor={Colors.text.hint}
           maxLength={120}
         />

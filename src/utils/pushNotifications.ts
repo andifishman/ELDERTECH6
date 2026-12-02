@@ -64,7 +64,7 @@ export async function pedirPermisoYObtenerToken(): Promise<string | null> {
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('default', {
       name: 'General',
-      importance: Notifications.AndroidImportance.DEFAULT,
+      importance: Notifications.AndroidImportance.HIGH,
       vibrationPattern: [0, 250, 250, 250],
       lightColor: '#5F3E88',
     });
@@ -79,7 +79,10 @@ export async function pedirPermisoYObtenerToken(): Promise<string | null> {
   if (estado !== 'granted') return null;
 
   const projectId = Constants.expoConfig?.extra?.eas?.projectId as string | undefined;
-  if (!projectId) return null;
+  if (!projectId) {
+    console.warn('[push] falta extra.eas.projectId en la configuración: no se puede pedir el token');
+    return null;
+  }
 
   try {
     const { data } = await Notifications.getExpoPushTokenAsync({ projectId });

@@ -7,6 +7,7 @@ import { queryKeys } from '@/lib/queryClient';
 import {
   actualizarEstadoPedido,
   eliminarPedido,
+  eliminarPedidos,
   listarPedidos,
   obtenerPedido,
   reintentarTranscripcion,
@@ -57,6 +58,18 @@ export function useEliminarPedido() {
       invalidar();
     },
     onError: () => notify.error('No se pudo eliminar la solicitud'),
+  });
+}
+
+export function useEliminarPedidos() {
+  const invalidar = useInvalidarPedidos();
+  return useMutation({
+    mutationFn: (ids: string[]) => eliminarPedidos(ids),
+    onSuccess: ({ eliminadas }) => {
+      notify.success(eliminadas === 1 ? 'Se eliminó 1 solicitud' : `Se eliminaron ${eliminadas} solicitudes`);
+      invalidar();
+    },
+    onError: () => notify.error('No se pudieron eliminar las solicitudes'),
   });
 }
 

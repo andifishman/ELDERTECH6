@@ -29,6 +29,9 @@ const COLOR_TEXTO = '#2D1B4E';
 //el tallerista va en otro color para que se distinga del nombre de la actividad
 const COLOR_TALLERISTA = '#0B6E99';
 const FONDO_EN_CURSO = '#FFEB6B';
+//actividad suspendida: toda la tarjeta en gris (franja, cuerpo y lugar), para que se note de lejos que NO se hace
+const GRIS_SUSPENDIDA = '#8A8A8A';
+const FONDO_SUSPENDIDA = '#E3E3E3';
 //desde esta hora la actividad cuenta como "tarde" (color de la tarjeta)
 const HORA_CORTE_TARDE = 13;
 //no sabemos cuánto dura cada actividad: se considera "en curso" durante una hora desde su inicio
@@ -92,11 +95,11 @@ interface TarjetaProps {
 function Tarjeta({ actividad, enCurso, anchoNombre, escala }: TarjetaProps) {
   const color = esTarde(actividad) ? COLOR_TARDE : COLOR_MANANA;
   const size = tamanioNombre(actividad.nombre, anchoNombre, 24 * escala);
-  const colorFranja = actividad.suspendido ? '#8A8A8A' : color;
+  const colorFranja = actividad.suspendido ? GRIS_SUSPENDIDA : color;
   //círculo blanco de al menos 44 px (zona de toque), crece con la tarjeta
   const tamParlante = Math.max(44, 44 * escala);
   return (
-    <View style={[styles.tarjeta, actividad.suspendido && styles.tarjetaSuspendida]}>
+    <View style={styles.tarjeta}>
       {/* franja de arriba: la hora y, al lado, el parlante de ESTA actividad (hermanos, no anidados: el botón sigue siendo accesible) */}
       <View style={[styles.tarjetaHora, { backgroundColor: colorFranja }]}>
         <Text style={[styles.tarjetaHoraTexto, { fontSize: 26 * escala }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
@@ -113,12 +116,12 @@ function Tarjeta({ actividad, enCurso, anchoNombre, escala }: TarjetaProps) {
           <Ionicons name="volume-high" size={tamParlante * 0.55} color={colorFranja} />
         </TouchableOpacity>
       </View>
-      <View style={[styles.tarjetaCuerpo, enCurso && { backgroundColor: FONDO_EN_CURSO }]} accessible accessibilityLabel={frase(actividad)}>
-        <Text style={[styles.tarjetaNombre, { fontSize: size }, actividad.suspendido && styles.tachado]}>{actividad.nombre}</Text>
-        {actividad.tallerista ? <Text style={[styles.tarjetaTallerista, { fontSize: 20 * escala }]}>{actividad.tallerista}</Text> : null}
+      <View style={[styles.tarjetaCuerpo, enCurso && !actividad.suspendido && { backgroundColor: FONDO_EN_CURSO }, actividad.suspendido && { backgroundColor: FONDO_SUSPENDIDA }]} accessible accessibilityLabel={frase(actividad)}>
+        <Text style={[styles.tarjetaNombre, { fontSize: size }, actividad.suspendido && styles.tachado, actividad.suspendido && { color: '#5F5F5F' }]}>{actividad.nombre}</Text>
+        {actividad.tallerista ? <Text style={[styles.tarjetaTallerista, { fontSize: 20 * escala }, actividad.suspendido && { color: '#5F5F5F' }]}>{actividad.tallerista}</Text> : null}
         {actividad.suspendido ? <Text style={styles.suspendida}>SUSPENDIDA</Text> : null}
       </View>
-      <View style={styles.tarjetaLugar}>
+      <View style={[styles.tarjetaLugar, actividad.suspendido && { backgroundColor: GRIS_SUSPENDIDA }]}>
         <Ionicons name="location-outline" size={18 * escala} color="#FFFFFF" />
         <Text style={[styles.tarjetaLugarTexto, { fontSize: 19 * escala }]} numberOfLines={2}>{actividad.lugar ?? 'A coordinar'}</Text>
       </View>
@@ -322,7 +325,6 @@ const styles = StyleSheet.create({
   celda: { width: '50%', padding: 5 },
 
   tarjeta: { flex: 1, borderRadius: 14, overflow: 'hidden', backgroundColor: '#FFFFFF', elevation: 2, shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 4, shadowOffset: { width: 0, height: 2 } },
-  tarjetaSuspendida: { opacity: 0.85 },
   tarjetaHora: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingLeft: 10, paddingRight: 6 },
   tarjetaHoraTexto: { flex: 1, fontSize: 26, fontWeight: '800', color: '#FFFFFF', textAlign: 'center' },
   parlante: { backgroundColor: 'rgba(255,255,255,0.95)', alignItems: 'center', justifyContent: 'center' },
@@ -330,7 +332,7 @@ const styles = StyleSheet.create({
   tarjetaNombre: { fontWeight: '800', color: COLOR_TEXTO, textAlign: 'center' },
   tachado: { textDecorationLine: 'line-through' },
   tarjetaTallerista: { fontSize: 20, fontWeight: '700', color: COLOR_TALLERISTA, textAlign: 'center' },
-  suspendida: { fontSize: 17, fontWeight: '800', color: Colors.brand.red },
+  suspendida: { fontSize: 17, fontWeight: '800', color: '#4A4A4A' },
   tarjetaLugar: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: Colors.brand.primary, paddingHorizontal: 8, paddingVertical: 10, minHeight: 48 },
   tarjetaLugarTexto: { flex: 1, fontSize: 19, fontWeight: '600', color: '#FFFFFF' },
 

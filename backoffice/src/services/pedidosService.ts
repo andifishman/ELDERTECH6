@@ -73,6 +73,10 @@ export async function eliminarPedido(id: string): Promise<void> {
   await apiClient.delete<void>(`/api/admin/requests/${id}`);
 }
 
+export async function eliminarPedidos(ids: string[]): Promise<{ eliminadas: number }> {
+  return apiClient.post<{ eliminadas: number }>('/api/admin/requests/bulk-delete', { ids });
+}
+
 export async function reintentarTranscripcion(id: string): Promise<PedidoSugerencia> {
   return apiClient.post<PedidoSugerencia>(`/api/admin/requests/${id}/retry-transcription`);
 }

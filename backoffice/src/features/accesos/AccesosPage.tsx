@@ -21,6 +21,7 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { iniciales, cn } from '@/lib/utils';
 import { coincideBusqueda } from '@/lib/textSearch';
 import type { AccionModulo, PermisoModulo } from '@/types/backoffice.types';
+import { useAuth } from '@/features/auth/AuthContext';
 import { useGuardarPermisos, useModulos, useUsuariosConAccesos } from './useAccesos';
 
 const ACCIONES: { clave: AccionModulo; etiqueta: string }[] = [
@@ -42,6 +43,8 @@ function aMatriz(permisos: PermisoModulo[], moduloIds: string[]): Matriz {
   return m;
 }
 
+const MODULOS_DE_FAMILIAS = new Set(['familiares', 'familia_contenido', 'familia_comunicacion']);
+
 function igual(a: Matriz, b: Matriz): boolean {
   return Object.keys(a).every((k) => ACCIONES.every((x) => a[k][x.clave] === b[k]?.[x.clave]));
 }
@@ -50,6 +53,7 @@ export function AccesosPage() {
   const modulosQ = useModulos();
   const usuariosQ = useUsuariosConAccesos();
   const guardar = useGuardarPermisos();
+  const { familiasHabilitadas } = useAuth();
 
   const [busqueda, setBusqueda] = useState('');
   const [seleccionadoId, setSeleccionadoId] = useState<string | null>(null);
@@ -57,7 +61,11 @@ export function AccesosPage() {
   const [pendienteCambio, setPendienteCambio] = useState<string | null>(null);
 
   // 'configuracion' se sacó del backoffice: no tiene sentido asignar acceso a una sección que ya no existe.
-  const modulos = useMemo(() => (modulosQ.data ?? []).filter((m) => m.asignable && m.id !== 'configuracion'), [modulosQ.data]);
+  // Los módulos de familias tampoco se ofrecen en una institución que no usa familias (Ledor Vador).
+  const modulos = useMemo(
+    () => (modulosQ.data ?? []).filter((m) => m.asignable && m.id !== 'configuracion' && (familiasHabilitadas || !MODULOS_DE_FAMILIAS.has(m.id))),
+    [modulosQ.data, familiasHabilitadas],
+  );
   const moduloIds = useMemo(() => modulos.map((m) => m.id), [modulos]);
   const usuarios = usuariosQ.data ?? [];
   const seleccionado = usuarios.find((u) => u.id === seleccionadoId) ?? null;

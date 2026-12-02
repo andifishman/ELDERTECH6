@@ -94,7 +94,7 @@ export default function HablemosListaScreen() {
         titulo="Hablemos"
         mostrarVolver
         backgroundColor={Colors.hablemos.accent}
-        textoHablar="Hablemos. Mandá mensajes de texto o de voz a otros residentes y a tu familia."
+        textoHablar={(conversacionesFamilia ?? []).length > 0 ? 'Hablemos. Mandá mensajes de texto o de voz a otros residentes y a tu familia.' : 'Hablemos. Mandá mensajes de texto o de voz a otros residentes.'}
       />
 
       <View style={styles.buscadorContainer}>

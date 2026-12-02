@@ -122,6 +122,13 @@ export const eliminar = withRepoLogging('requestsRepository', 'eliminar', async 
   if (error) throw new Error(`Error al eliminar la solicitud: ${error.message}`);
 });
 
+/** Borra varias solicitudes de UNA institución de una vez. Devuelve cuántas se borraron de verdad (los ids ajenos o inexistentes no cuentan). */
+export const eliminarVarios = withRepoLogging('requestsRepository', 'eliminarVarios', async (organizacionId: string, ids: string[]): Promise<string[]> => {
+  const { data, error } = await getSupabaseAdmin().from('pedidos_sugerencias').delete().eq('organizacion_id', organizacionId).in('id', ids).select('id');
+  if (error) throw new Error(`Error al eliminar las solicitudes: ${error.message}`);
+  return (data ?? []).map((f: { id: string }) => f.id);
+});
+
 /** Sube al bucket `pedidos-audio`. */
 export const subirAudio = withRepoLogging('requestsRepository', 'subirAudio', async (residenteId: string, buffer: Buffer, contentType: string, originalName: string): Promise<string> => {
   const ext = originalName.split('.').pop() ?? 'm4a';

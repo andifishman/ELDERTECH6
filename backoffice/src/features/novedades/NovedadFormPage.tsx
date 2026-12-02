@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { LoadingState, ErrorState } from '@/components/common/states';
 import { notify } from '@/components/ui/toast';
+import { useAuth } from '@/features/auth/AuthContext';
 import { useGruposLista } from '@/features/grupos/useGrupos';
 import {
   categoriaDe,
@@ -64,6 +65,7 @@ export function NovedadFormPage() {
   const [params] = useSearchParams();
   const duplicarDe = params.get('duplicar') ?? undefined;
   const editando = !!id;
+  const { familiasHabilitadas } = useAuth();
   const navigate = useNavigate();
   const detalleQ = useNovedadDetalle(id ?? duplicarDe);
   const gruposQ = useGruposLista();
@@ -433,13 +435,15 @@ export function NovedadFormPage() {
                 )}
               </div>
 
-              <div className="flex items-start justify-between gap-4 rounded-lg border border-border p-3">
-                <div>
-                  <Label htmlFor="para-familias">También para las familias</Label>
-                  <p className="text-sm text-muted-foreground">Además de los residentes, los familiares la ven en la sección Noticias de su app.</p>
+              {familiasHabilitadas && (
+                <div className="flex items-start justify-between gap-4 rounded-lg border border-border p-3">
+                  <div>
+                    <Label htmlFor="para-familias">También para las familias</Label>
+                    <p className="text-sm text-muted-foreground">Además de los residentes, los familiares la ven en la sección Noticias de su app.</p>
+                  </div>
+                  <Switch id="para-familias" checked={paraFamilias} onCheckedChange={setParaFamilias} />
                 </div>
-                <Switch id="para-familias" checked={paraFamilias} onCheckedChange={setParaFamilias} />
-              </div>
+              )}
 
               {(!editando || esBorrador) && (
                 <div className="flex items-start justify-between gap-4 rounded-lg border border-border p-3">

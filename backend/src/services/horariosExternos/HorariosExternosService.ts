@@ -47,6 +47,18 @@ export function normalizarDia(dia: string): string {
   return dia.normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
 }
 
+/**
+ * ¿La actividad está suspendida? El feed puede avisarlo con un booleano (`suspendido` / `suspendida`, a veces 1 o "true")
+ * o con el texto de `estado` ("Suspendido", "Suspendida", "Cancelada"…). Se aceptan las dos formas y los dos géneros: antes solo
+ * se reconocía el texto exacto "suspendido" y una actividad marcada "Suspendida" se mostraba como si siguiera en pie.
+ */
+export function estaSuspendida(r: { suspendido?: unknown; suspendida?: unknown; estado?: unknown }): boolean {
+  const verdadero = (v: unknown): boolean => v === true || v === 1 || (typeof v === 'string' && ['1', 'true', 'si', 'sí'].includes(v.trim().toLowerCase()));
+  if (verdadero(r.suspendido) || verdadero(r.suspendida)) return true;
+  const estado = normalizarDia(String(r.estado ?? ''));
+  return estado.startsWith('suspend') || estado.startsWith('cancel');
+}
+
 function texto(valor: unknown): string | null {
   return typeof valor === 'string' && valor.trim() ? valor.trim() : null;
 }
@@ -58,7 +70,7 @@ function normalizarActividad(raw: unknown): ActividadExterna | null {
   const nombre = texto(r.nombre);
   const dia = texto(r.dia);
   if (typeof r.id !== 'number' || !nombre || !dia) return null;
-  const suspendido = r.suspendido === true || normalizarDia(String(r.estado ?? '')) === 'suspendido';
+  const suspendido = estaSuspendida(r);
   return {
     id: r.id,
     nombre,

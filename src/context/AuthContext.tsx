@@ -292,6 +292,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => sub.remove();
   }, []);
 
+  // Avisos al celular: el token se pide al abrir la sesión, pero si falló (sin permiso todavía, sin red, Google Play Services
+  // lento) o el residente activó los permisos después desde Ajustes, nunca se volvía a intentar y ese celular no recibía nada.
+  // Cada vez que la app vuelve a primer plano se vuelve a registrar (máx. una vez cada 10 minutos).
+  const residenteId = profile?.residente?.id ?? null;
+  const ultimoRegistroPushRef = useRef(0);
+  useEffect(() => {
+    if (Platform.OS === 'web' || !residenteId) return;
+    const sub = AppState.addEventListener('change', (estado) => {
+      if (estado !== 'active') return;
+      const ahora = Date.now();
+      if (ahora - ultimoRegistroPushRef.current < 10 * 60_000) return;
+      ultimoRegistroPushRef.current = ahora;
+      void registrarDispositivoParaPush();
+    });
+    return () => sub.remove();
+  }, [residenteId]);
+
   // Color de marca de la institución: si cambió desde el backoffice, se guarda y la app se recarga una vez para tomarlo.
   const usuarioId = session?.user?.id ?? null;
   useEffect(() => {

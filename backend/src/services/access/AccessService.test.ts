@@ -166,3 +166,38 @@ describe('super admin de institución', () => {
     expect(repo.reemplazarPermisosUsuario).toHaveBeenCalled();
   });
 });
+
+describe('obtenerMisPermisos — módulos de familias', () => {
+  const LEDOR = 'c0ddba5b-9d1e-4210-ad46-bfc37aba03bf';
+  const conFamilias = [
+    ...modulos,
+    { id: 'familiares', nombre: 'Familiares', descripcion: null, orden: 3, asignable: true, activo: true },
+    { id: 'familia_contenido', nombre: 'Contenido', descripcion: null, orden: 4, asignable: true, activo: true },
+    { id: 'familia_comunicacion', nombre: 'Comunicación', descripcion: null, orden: 5, asignable: true, activo: true },
+  ];
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(repo.listarModulos).mockResolvedValue(conFamilias);
+  });
+
+  it('en Ledor Vador ni siquiera un super admin recibe los módulos de familias', async () => {
+    const r = await obtenerMisPermisos({ ...superAdmin, organizacionId: LEDOR });
+    const ids = r.permisos.map((x) => x.moduloId);
+    expect(ids).toContain('tutoriales');
+    expect(ids).not.toContain('familiares');
+    expect(ids).not.toContain('familia_contenido');
+    expect(ids).not.toContain('familia_comunicacion');
+  });
+
+  it('en Ledor Vador un editor con permisos sueltos de familias tampoco los recibe', async () => {
+    vi.mocked(repo.obtenerPermisosUsuario).mockResolvedValue([p('tutoriales', true), p('familiares', true, true, true, true)]);
+    const r = await obtenerMisPermisos({ ...superAdmin, isSuperAdmin: false, supabaseUserId: 'juan', organizacionId: LEDOR });
+    expect(r.permisos.map((x) => x.moduloId)).toEqual(['tutoriales']);
+  });
+
+  it('en otra institución los módulos de familias siguen disponibles', async () => {
+    const r = await obtenerMisPermisos(superAdmin);
+    expect(r.permisos.map((x) => x.moduloId)).toContain('familiares');
+  });
+});

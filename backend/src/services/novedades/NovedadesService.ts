@@ -4,6 +4,7 @@ import type { AuthUser } from '../../middlewares/auth';
 import * as repo from '../../repositories/novedadesRepository';
 import * as auditService from '../audit/AuditService';
 import * as notificationsAdminService from '../notifications/NotificationsAdminService';
+import { familiasAplicaA } from '../../config/familias';
 import { logger } from '../../logging/logger';
 import { requireResidenteContext } from '../../utils/validators';
 
@@ -149,7 +150,7 @@ export async function publicar(user: AuthUser, input: PublicarNovedadInput): Pro
     fijada: input.fijada ?? false,
     categoria: input.categoria ?? 'general',
     fechaEvento: input.fechaEvento ?? null,
-    paraFamilias: input.paraFamilias ?? false,
+    paraFamilias: familiasAplicaA(organizacionId) && (input.paraFamilias ?? false),
   });
 
   const programada = !esBorrador && publicarEn.getTime() > Date.now();
@@ -209,7 +210,9 @@ export async function reenviarAviso(user: AuthUser, id: string): Promise<repo.No
 export async function actualizar(user: AuthUser, id: string, cambios: repo.ActualizarNovedadInput): Promise<repo.Novedad> {
   const actual = await obtenerAdmin(id);
   await validarCategoria(actual.organizacion_id, cambios.categoria);
-  const actualizada = await repo.actualizar(id, cambios);
+  // Institución sin familias: la noticia nunca queda marcada "para las familias".
+  const cambiosFinales = familiasAplicaA(actual.organizacion_id) ? cambios : { ...cambios, paraFamilias: cambios.paraFamilias === undefined ? undefined : false };
+  const actualizada = await repo.actualizar(id, cambiosFinales);
   await auditService.registrarAuditoria(user, {
     accion: 'editar',
     tabla: 'novedades',
