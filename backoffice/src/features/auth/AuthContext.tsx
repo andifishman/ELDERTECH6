@@ -37,6 +37,28 @@ const MODULOS_DE_FAMILIAS: readonly ModuloId[] = ['familiares', 'familia_conteni
 
 const AuthContext = React.createContext<AuthState | undefined>(undefined);
 
+// Última identidad verificada de este navegador. Solo sirve para dibujar la pantalla al instante al reabrir el backoffice:
+// el backend se vuelve a consultar siempre en segundo plano, y si dice que no hay acceso, se corta igual. Nunca es una autorización.
+const claveCache = (uid: string) => `backoffice_auth_cache:${uid}`;
+
+interface CacheAuth { perfil: PerfilUsuario; permisos: MisPermisos }
+
+function leerCache(uid: string): CacheAuth | null {
+  try {
+    const crudo = localStorage.getItem(claveCache(uid));
+    const c = crudo ? (JSON.parse(crudo) as CacheAuth) : null;
+    return c?.perfil?.id && c.permisos?.permisos ? c : null;
+  } catch { return null; }
+}
+
+function guardarCache(uid: string, c: CacheAuth): void {
+  try { localStorage.setItem(claveCache(uid), JSON.stringify(c)); } catch { /* sin almacenamiento: solo se pierde la carga rápida */ }
+}
+
+function borrarCache(uid: string | null): void {
+  try { if (uid) localStorage.removeItem(claveCache(uid)); } catch { /* nada que borrar */ }
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = React.useState<Session | null>(null);
   const [perfil, setPerfil] = React.useState<PerfilUsuario | null>(null);
@@ -54,7 +76,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const data = await apiClient.get<PerfilUsuario>('/api/admin/profile');
       setPerfil(data);
       setAutorizado(true);
-      void apiClient.post<void>('/api/admin/profile/acceso').catch(() => {});
+      if (!silencioso) void apiClient.post<void>('/api/admin/profile/acceso').catch(() => {});
     } catch (err) {
       if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
         setAutorizado(false);
@@ -88,19 +110,37 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   React.useEffect(() => {
+    // Red de seguridad: si algo se cuelga, la pantalla de "Verificando sesión…" no puede quedar para siempre.
+    const seguridad = setTimeout(() => setCargando(false), 8000);
     // sesión inicial al montar
     supabase.auth.getSession().then(async ({ data }) => {
       setSession(data.session);
-      if (data.session?.user) {
-        await cargarPerfil();
-        await cargarMisPermisos();
-        usuarioCargadoRef.current = data.session.user.id;
+      const usuario = data.session?.user;
+      if (usuario) {
+        // Se marca ya: el evento de Supabase que llega justo después (INITIAL_SESSION / SIGNED_IN) no debe repetir la carga.
+        usuarioCargadoRef.current = usuario.id;
+        const guardado = leerCache(usuario.id);
+        if (guardado) {
+          // Pantalla al instante con lo último verificado; el backend confirma en segundo plano.
+          setPerfil(guardado.perfil);
+          setMisPermisos(guardado.permisos);
+          clearTimeout(seguridad);
+          setCargando(false);
+          void cargarPerfil(true);
+          void cargarMisPermisos(true);
+          return;
+        }
+        // Perfil y permisos no dependen uno del otro: se piden a la vez.
+        await Promise.all([cargarPerfil(), cargarMisPermisos()]);
       }
       setCargando(false);
     });
 
     // escuchamos cambios de sesión (login/logout/refresh)
-    const { data: sub } = supabase.auth.onAuthStateChange(async (event, newSession) => {
+    // Supabase ejecuta este callback CON su candado de sesión tomado y espera a que termine. Todo lo que habla con el backend
+    // (apiClient → supabase.auth.getSession) pide ese mismo candado: hecho acá adentro se traba hasta que vence el timeout, y
+    // el usuario ve "Verificando sesión…" para siempre (F5 a veces lo salva). Por eso el trabajo se difiere con setTimeout.
+    async function alCambiarSesion(event: string, newSession: Session | null): Promise<void> {
       // Una sesión null que NO es un logout explícito (ej. un TOKEN_REFRESHED
       // fallido por un hipo transitorio de red) se re-verifica contra el
       // storage local antes de limpiar el perfil — si la sesión real sigue
@@ -119,8 +159,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           void cargarPerfil(true);
           void cargarMisPermisos(true);
         } else {
-          await cargarPerfil();
-          await cargarMisPermisos();
+          await Promise.all([cargarPerfil(), cargarMisPermisos()]);
         }
       } else {
         usuarioCargadoRef.current = null;
@@ -128,10 +167,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setMisPermisos(null);
         setAutorizado(true);
       }
+    }
+
+    const { data: sub } = supabase.auth.onAuthStateChange((event, newSession) => {
+      setTimeout(() => void alCambiarSesion(event, newSession), 0);
     });
 
-    return () => sub.subscription.unsubscribe();
+    return () => {
+      clearTimeout(seguridad);
+      sub.subscription.unsubscribe();
+    };
   }, [cargarPerfil, cargarMisPermisos]);
+
+  // Guarda lo último verificado para la próxima apertura rápida; si el backend niega el acceso, se borra.
+  React.useEffect(() => {
+    const uid = session?.user.id;
+    if (!uid) return;
+    if (!autorizado) borrarCache(uid);
+    else if (perfil && misPermisos) guardarCache(uid, { perfil, permisos: misPermisos });
+  }, [session, autorizado, perfil, misPermisos]);
 
   const signIn = React.useCallback(async (usernameOrEmail: string, password: string) => {
     const input = usernameOrEmail.trim();
@@ -153,6 +207,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const signOut = React.useCallback(async () => {
+    borrarCache(usuarioCargadoRef.current);
     await supabase.auth.signOut();
     usuarioCargadoRef.current = null;
     setPerfil(null);
