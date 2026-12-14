@@ -123,9 +123,28 @@ export async function guardarPermisos(actor: AuthUser, usuarioId: string, permis
   return repo.obtenerPermisosUsuario(usuarioId);
 }
 
-/** Alguien recibe acceso al backoffice: arranca con lo mínimo (ver el Dashboard) hasta que el Super Admin le asigne más. */
+/**
+ * Cuenta cuyos permisos se copian a quien recién se hace administrador: "ni más ni menos" que los de esta cuenta
+ * en este momento. Si Accesos le cambia los permisos a esta cuenta, los próximos administradores nuevos reciben los nuevos.
+ */
+export const USUARIO_PLANTILLA_PERMISOS = 'mroskyn';
+
+/**
+ * Alguien recibe acceso al backoffice: arranca con los mismos permisos que tiene `USUARIO_PLANTILLA_PERMISOS`.
+ * Si esa cuenta no existe o no tiene ninguno, arranca con lo mínimo (ver el Dashboard). Quien ya tenía permisos
+ * (por ejemplo pasa de staff a admin) los conserva: no se le pisa nada.
+ */
 export async function darPermisosIniciales(actor: AuthUser, usuarioId: string): Promise<void> {
-  await repo.otorgarPermisosIniciales(usuarioId, actor.supabaseUserId);
+  if ((await repo.obtenerPermisosUsuario(usuarioId)).length > 0) return;
+
+  const [plantilla, modulos] = await Promise.all([repo.obtenerPermisosPorUsername(USUARIO_PLANTILLA_PERMISOS), repo.listarModulos()]);
+  const asignables = new Set(modulos.filter((m) => m.asignable).map((m) => m.id));
+  const permisos = plantilla.filter((p) => asignables.has(p.moduloId));
+  if (permisos.length === 0) {
+    await repo.otorgarPermisosIniciales(usuarioId, actor.supabaseUserId);
+    return;
+  }
+  await repo.reemplazarPermisosUsuario(usuarioId, permisos, actor.supabaseUserId);
 }
 
 /** Alguien pierde el acceso al backoffice: se le borran todos sus permisos. */

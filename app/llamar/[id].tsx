@@ -1,4 +1,4 @@
-// Pantalla de detalle de contacto — foto grande, nombre y dos botones enormes: Llamar y WhatsApp
+// Pantalla de detalle de contacto — foto grande, nombre y un botón enorme para abrir WhatsApp (ya no hay llamada telefónica: se cobraba al exterior)
 import React, { useCallback } from 'react';
 import {
   View,
@@ -8,7 +8,6 @@ import {
   Image,
   Alert,
   ScrollView,
-  Platform,
   ActivityIndicator,
   Modal,
 } from 'react-native';
@@ -23,7 +22,7 @@ import { formatearTelefono, uploadFotoContacto } from '@/services/contactosServi
 import { useActualizarContacto } from '@/hooks/useContactos';
 import { pickImage, takePhoto } from '@/services/authService';
 import { hablar } from '@/utils/tts';
-import { abrirLlamada, abrirWhatsApp } from '@/utils/enlaces';
+import { abrirWhatsApp } from '@/utils/enlaces';
 import { useAuth } from '@/context/AuthContext';
 
 export default function ContactoDetalleScreen() {
@@ -85,27 +84,6 @@ export default function ContactoDetalleScreen() {
     }
   }
 
-  // ─── Llamada telefónica ────────────────────────────────────────────────────
-  // No usar canOpenURL: en Android 11+ devuelve false sin <queries> en el
-  // manifest aunque el teléfono pueda llamar. Intentar abrir y capturar el error.
-  const handleLlamar = useCallback(async () => {
-    const tel = params.telefono;
-    if (!tel) return;
-
-    // Hablar el nombre antes de llamar — útil para adultos mayores
-    hablar(`Llamando a ${nombreCompleto}`);
-
-    try {
-      await abrirLlamada(tel);
-    } catch {
-      Alert.alert(
-        'No disponible',
-        'Este dispositivo no puede realizar llamadas.',
-        [{ text: 'Aceptar' }],
-      );
-    }
-  }, [params.telefono, nombreCompleto]);
-
   // ─── WhatsApp ─────────────────────────────────────────────────────────────
   const handleWhatsApp = useCallback(async () => {
     const tel = params.telefono;
@@ -130,7 +108,7 @@ export default function ContactoDetalleScreen() {
     <View style={styles.flex}>
       {/* Header personalizado con botón volver grande */}
       <LinearGradient
-        colors={['#388E3C', '#66BB6A']}
+        colors={['#1565C0', '#1E88E5']}
         style={[styles.headerGradient, { paddingTop: insets.top }]}
       >
         <View style={styles.headerRow}>
@@ -152,7 +130,9 @@ export default function ContactoDetalleScreen() {
             onPress={() =>
               hablar(
                 `Contacto: ${nombreCompleto}. Teléfono: ${telefonoFormateado}. ` +
-                `Tocá el botón verde para llamar${tieneWhatsApp ? ', o el botón de WhatsApp para enviarle un mensaje' : ''}.`
+                (tieneWhatsApp
+                  ? 'Tocá el botón verde de WhatsApp para abrirlo y enviarle un mensaje.'
+                  : 'Este contacto no tiene WhatsApp configurado.')
               )
             }
             accessibilityLabel="Escuchar descripción de pantalla"
@@ -191,9 +171,9 @@ export default function ContactoDetalleScreen() {
             accessibilityLabel="Agregar o cambiar foto del contacto"
           >
             {subiendoFoto ? (
-              <ActivityIndicator size={16} color="#388E3C" />
+              <ActivityIndicator size={16} color="#1565C0" />
             ) : (
-              <Ionicons name="camera" size={18} color="#388E3C" />
+              <Ionicons name="camera" size={18} color="#1565C0" />
             )}
             <Text style={styles.fotoBtnTexto}>
               {subiendoFoto ? 'Subiendo...' : fotoUri ? 'Cambiar foto' : 'Agregar foto'}
@@ -212,28 +192,6 @@ export default function ContactoDetalleScreen() {
 
         {/* ── BOTONES PRINCIPALES ── */}
         <View style={styles.botonesContainer}>
-
-          {/* Botón LLAMAR */}
-          <TouchableOpacity
-            style={[styles.botonAccion, styles.botonLlamar]}
-            onPress={handleLlamar}
-            activeOpacity={0.8}
-            accessibilityLabel={`Llamar a ${nombreCompleto}`}
-            accessibilityRole="button"
-          >
-            <View style={styles.botonIconoWrapper}>
-              {Platform.OS === 'ios' ? (
-                // iOS — auricular verde, estilo Apple Phone
-                <Ionicons name="call" size={36} color={Colors.text.onDark} />
-              ) : (
-                // Android — auricular estilo Google Phone
-                <FontAwesome5 name="phone-alt" size={32} color={Colors.text.onDark} />
-              )}
-            </View>
-            <Text style={styles.botonTexto}>
-              {Platform.OS === 'ios' ? 'Llamar' : 'Llamar'}
-            </Text>
-          </TouchableOpacity>
 
           {/* Botón WHATSAPP */}
           {tieneWhatsApp && (
@@ -352,7 +310,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.lg,
     marginTop: Spacing.md,
     borderWidth: 1.5,
-    borderColor: '#388E3C',
+    borderColor: '#1565C0',
     elevation: 2,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
@@ -362,7 +320,7 @@ const styles = StyleSheet.create({
   fotoBtnTexto: {
     fontSize: Typography.size.md,
     fontWeight: Typography.weight.semibold,
-    color: '#388E3C',
+    color: '#1565C0',
   },
   foto: {
     width: 160,
@@ -379,7 +337,7 @@ const styles = StyleSheet.create({
     width: 160,
     height: 160,
     borderRadius: 20,
-    backgroundColor: '#66BB6A',
+    backgroundColor: '#1E88E5',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 4,
@@ -435,7 +393,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: Spacing.md,
-    backgroundColor: '#66BB6A',
+    backgroundColor: '#1E88E5',
     borderRadius: Spacing.radius.lg,
     paddingVertical: Spacing.lg,
     width: '100%',
@@ -490,9 +448,6 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 6,
     minHeight: 88,  // muy grande — adultos mayores
-  },
-  botonLlamar: {
-    backgroundColor: '#388E3C',
   },
   botonWhatsApp: {
     backgroundColor: '#25D366', // color oficial de WhatsApp

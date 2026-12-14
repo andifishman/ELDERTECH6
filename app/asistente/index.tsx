@@ -1,4 +1,4 @@
-// Pantalla principal del Asistente — bienvenida, FAQ y acceso al historial
+// Pantalla principal de la Inteligencia artificial — bienvenida, consulta nueva y acceso al historial
 import React, { useCallback } from 'react';
 import {
   View,
@@ -6,19 +6,16 @@ import {
   ScrollView,
   TouchableOpacity,
   StyleSheet,
-  ActivityIndicator,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { AppHeader } from '@/components/common/AppHeader';
-import { hablar } from '@/utils/tts';
 import { useAuth } from '@/context/AuthContext';
-import { useFaq, useSesionesRecientes } from '@/hooks/useAsistente';
+import { useSesionesRecientes } from '@/hooks/useAsistente';
 import { Colors } from '@/constants/Colors';
 import { Typography } from '@/constants/Typography';
 import { Spacing } from '@/constants/Spacing';
-import type { FaqAsistente } from '@/types/asistente.types';
 
 export default function AsistenteScreen() {
   const router = useRouter();
@@ -27,18 +24,11 @@ export default function AsistenteScreen() {
   const residenteId = profile?.residente?.id ?? null;
   const nombre = profile?.residente?.nombre ?? '';
 
-  const { data: faq = [], isLoading: cargandoFaq } = useFaq();
   const { data: sesiones = [] } = useSesionesRecientes(residenteId);
 
-  const irAlChat = useCallback(
-    (preguntaInicial?: string) => {
-      router.push({
-        pathname: '/asistente/chat',
-        params: preguntaInicial ? { pregunta: preguntaInicial } : {},
-      });
-    },
-    [router],
-  );
+  const irAlChat = useCallback(() => {
+    router.push('/asistente/chat');
+  }, [router]);
 
   const irAHistorial = useCallback(() => {
     router.push('/asistente/historial');
@@ -47,10 +37,10 @@ export default function AsistenteScreen() {
   return (
     <View style={styles.root}>
       <AppHeader
-        titulo="Asistente"
+        titulo="Inteligencia artificial"
         mostrarVolver
         backgroundColor={Colors.brand.blueDark}
-        textoHablar="Asistente virtual. Puedo ayudarte con WhatsApp, llamadas, fotos y otras funciones del teléfono."
+        textoHablar="Inteligencia artificial. Soy tu asistente virtual. Puedo ayudarte con WhatsApp, llamadas, fotos y otras funciones del teléfono."
       />
 
       <ScrollView
@@ -77,7 +67,7 @@ export default function AsistenteScreen() {
         {/* ── Botón principal — Nueva consulta ── */}
         <TouchableOpacity
           style={styles.btnNuevaConsulta}
-          onPress={() => irAlChat()}
+          onPress={irAlChat}
           accessibilityLabel="Hacer una nueva consulta al asistente"
           accessibilityRole="button"
           activeOpacity={0.85}
@@ -109,61 +99,7 @@ export default function AsistenteScreen() {
           <Ionicons name="chevron-forward" size={22} color={Colors.text.hint} />
         </TouchableOpacity>
 
-        {/* ── Preguntas frecuentes ── */}
-        <View style={styles.seccionHeader}>
-          <Text style={styles.seccionTitulo}>Preguntas frecuentes</Text>
-          <TouchableOpacity
-            style={styles.escucharFaqBtn}
-            onPress={() => hablar('Preguntas frecuentes. Toque cualquier pregunta para que el asistente la responda.')}
-            accessibilityLabel="Escuchar: Preguntas frecuentes"
-            accessibilityRole="button"
-            hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-          >
-            <Ionicons name="volume-medium" size={24} color={Colors.brand.blueDark} />
-          </TouchableOpacity>
-        </View>
-
-        {cargandoFaq ? (
-          <ActivityIndicator
-            size="large"
-            color={Colors.brand.blueDark}
-            style={{ marginVertical: Spacing.xl }}
-          />
-        ) : (
-          <View style={styles.faqGrid}>
-            {faq.map((item) => (
-              <FaqCard
-                key={item.id}
-                item={item}
-                onPress={() => irAlChat(item.pregunta)}
-              />
-            ))}
-          </View>
-        )}
-
       </ScrollView>
-    </View>
-  );
-}
-
-// ─── Tarjeta de FAQ ───────────────────────────────────────────────────────────
-
-function FaqCard({ item, onPress }: { item: FaqAsistente; onPress: () => void }) {
-  return (
-    <View style={styles.faqCard}>
-      <Text style={styles.faqEmoji}>{item.emoji}</Text>
-      <Text style={styles.faqPregunta} numberOfLines={3}>
-        {item.pregunta}
-      </Text>
-      <TouchableOpacity
-        style={styles.faqBotonIr}
-        onPress={onPress}
-        activeOpacity={0.8}
-        accessibilityLabel={`Ir a: ${item.pregunta}`}
-        accessibilityRole="button"
-      >
-        <Text style={styles.faqBotonIrTexto}>Ir</Text>
-      </TouchableOpacity>
     </View>
   );
 }
@@ -240,19 +176,6 @@ const styles = StyleSheet.create({
   },
 
   // Sección
-  // Idéntico al botón "Escuchar" circular de las respuestas del chat —
-  // mismo celeste, mismo ícono — pero con tamaño fijo en el mínimo táctil
-  // accesible (48×48pt), no escala hacia abajo con el texto.
-  escucharFaqBtn: {
-    width: Spacing.touch.min,
-    height: Spacing.touch.min,
-    borderRadius: Spacing.touch.min / 2,
-    backgroundColor: '#E3F2FD',
-    borderWidth: 1.5,
-    borderColor: '#90CAF9',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   seccionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -265,50 +188,6 @@ const styles = StyleSheet.create({
     color: Colors.text.primary,
   },
 
-  // Grid de FAQ
-  faqGrid: {
-    gap: Spacing.sm,
-  },
-  faqCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.ui.surface,
-    borderRadius: Spacing.radius.lg,
-    padding: Spacing.lg,
-    gap: Spacing.md,
-    minHeight: Spacing.touch.comfortable,
-    borderWidth: 1,
-    borderColor: Colors.ui.border,
-    elevation: 1,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-  },
-  faqEmoji: { fontSize: 28, flexShrink: 0 },
-  faqPregunta: {
-    flex: 1,
-    fontSize: Typography.size.md,
-    color: Colors.text.primary,
-    fontWeight: Typography.weight.semibold,
-    lineHeight: 24,
-  },
-  faqBotonIr: {
-    backgroundColor: Colors.brand.blueDark,
-    borderRadius: Spacing.radius.lg,
-    paddingHorizontal: Spacing.xl,
-    paddingVertical: Spacing.md,
-    minWidth: 72,
-    minHeight: 52,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-  faqBotonIrTexto: {
-    color: Colors.text.onDark,
-    fontSize: Typography.size.lg,
-    fontWeight: Typography.weight.bold,
-  },
 
   // Historial
   historialBtn: {

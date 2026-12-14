@@ -1,4 +1,4 @@
-// Pantalla principal del módulo Llamar — lista de contactos del residente
+// Pantalla principal del módulo Contactos — lista de contactos del residente
 import React, { useState, useCallback } from 'react';
 import {
   View,
@@ -148,13 +148,13 @@ export default function LlamarScreen() {
     return (
       <View style={styles.flex}>
         <AppHeader
-          titulo="Llamar"
+          titulo="Contactos"
           mostrarVolver
-          backgroundColor="#66BB6A"
-          textoHablar="Llamar. Acá podés ver tus contactos y comunicarte con ellos."
+          backgroundColor="#1E88E5"
+          textoHablar="Contactos. Acá podés ver tus contactos y escribirles por WhatsApp."
         />
         <View style={styles.centrado}>
-          <ActivityIndicator size="large" color="#66BB6A" />
+          <ActivityIndicator size="large" color="#1E88E5" />
           <Text style={styles.cargandoTexto}>Cargando contactos...</Text>
         </View>
       </View>
@@ -163,15 +163,15 @@ export default function LlamarScreen() {
 
   if (isError) {
     // El detalle técnico va al log; al usuario, un mensaje simple
-    console.warn('[Llamar] Error cargando contactos:', (error as Error)?.message);
+    console.warn('[Contactos] Error cargando contactos:', (error as Error)?.message);
     const esSinResidente = !residenteId;
 
     return (
       <View style={styles.flex}>
         <AppHeader
-          titulo="Llamar"
+          titulo="Contactos"
           mostrarVolver
-          backgroundColor="#66BB6A"
+          backgroundColor="#1E88E5"
         />
         <View style={styles.centrado}>
           <Text style={styles.estadoEmoji}>⚠️</Text>
@@ -198,13 +198,13 @@ export default function LlamarScreen() {
   return (
     <View style={styles.flex}>
       <AppHeader
-        titulo="Llamar"
+        titulo="Contactos"
         mostrarVolver
-        backgroundColor="#66BB6A"
+        backgroundColor="#1E88E5"
         textoHablar={
           contactos.length === 0
-            ? 'Llamar. Todavía no tenés contactos guardados. Tocá el botón verde para agregar uno.'
-            : `Llamar. Tenés ${contactos.length} contacto${contactos.length !== 1 ? 's' : ''} guardado${contactos.length !== 1 ? 's' : ''}. Tocá cualquiera para llamar o enviar un mensaje.`
+            ? 'Contactos. Todavía no tenés contactos guardados. Tocá el botón azul para agregar uno.'
+            : `Contactos. Tenés ${contactos.length} contacto${contactos.length !== 1 ? 's' : ''} guardado${contactos.length !== 1 ? 's' : ''}. Tocá cualquiera para escribirle por WhatsApp.`
         }
       />
 
@@ -330,7 +330,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   btnReintentar: {
-    backgroundColor: '#66BB6A',
+    backgroundColor: '#1E88E5',
     borderRadius: Spacing.radius.lg,
     paddingHorizontal: Spacing.xxxl,
     paddingVertical: Spacing.lg,
@@ -359,7 +359,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#66BB6A',
+    backgroundColor: '#1E88E5',
     borderRadius: Spacing.radius.xl,
     paddingVertical: Spacing.lg,
     gap: Spacing.sm,

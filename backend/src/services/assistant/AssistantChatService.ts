@@ -171,7 +171,7 @@ export async function consultarIA(
   // Llamadas: evita que alucine sobre si una persona está o no en los contactos.
   if (esIntentLlamar(mensajeUsuario)) {
     return {
-      texto: 'Te llevo a tu lista de contactos para que elijas a quién llamar.',
+      texto: 'Te llevo a tu lista de contactos para que elijas a quién escribirle por WhatsApp.',
       navegacion: { ruta: '/llamar', etiqueta: 'Ir a Contactos', emoji: '📞' },
     };
   }

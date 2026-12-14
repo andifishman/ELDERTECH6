@@ -32,14 +32,14 @@ export default function NovedadesScreen() {
 
   const textoHablar =
     novedades.length === 0
-      ? 'Novedades. Por ahora no hay novedades de la residencia.'
-      : `Novedades. Hay ${novedades.length} ${novedades.length === 1 ? 'novedad' : 'novedades'}${
+      ? 'Esta semana. Por ahora no hay novedades de la residencia.'
+      : `Esta semana. Hay ${novedades.length} ${novedades.length === 1 ? 'novedad' : 'novedades'}${
           sinLeer > 0 ? `, ${sinLeer} sin leer` : ''
         }. ${novedades.map((n) => n.titulo).join('. ')}. Tocá una para leerla completa.`;
 
   return (
     <View style={styles.root}>
-      <AppHeader titulo="Novedades" mostrarVolver textoHablar={textoHablar} />
+      <AppHeader titulo="Esta semana" mostrarVolver textoHablar={textoHablar} />
 
       {isLoading ? (
         <LoadingState mensaje="Cargando novedades..." />

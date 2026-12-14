@@ -165,9 +165,6 @@ export default function RootLayout() {
                       <Stack.Screen name="como-usar/[id]" />
                       <Stack.Screen name="horarios/index" />
                       <Stack.Screen name="horarios/[id]" />
-                      <Stack.Screen name="agenda/index" />
-                      <Stack.Screen name="agenda/nuevo" />
-                      <Stack.Screen name="agenda/[id]" />
                       <Stack.Screen name="novedades/index" />
                       <Stack.Screen name="novedades/[id]" />
                       <Stack.Screen name="mas/index" />

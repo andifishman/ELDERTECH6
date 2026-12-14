@@ -43,14 +43,6 @@ const OPCIONES_ACTIVAS: OpcionMenu[] = [
     textoHablar: 'Tutoriales. Guías y videos para aprender a usar el celular paso a paso.',
   },
   {
-    id: 'agenda',
-    emoji: '🗒️',
-    titulo: 'Agenda',
-    descripcion: 'Tus recordatorios personales',
-    ruta: '/agenda',
-    textoHablar: 'Agenda. Anotá tus recordatorios y la aplicación te avisa una hora antes.',
-  },
-  {
     id: 'pedidos',
     emoji: '📋',
     titulo: 'Sugerencias',
@@ -61,10 +53,10 @@ const OPCIONES_ACTIVAS: OpcionMenu[] = [
   {
     id: 'accesibilidad',
     emoji: '⚙️',
-    titulo: 'Accesibilidad',
-    descripcion: 'Tamaño de texto y actualizaciones',
+    titulo: 'Agrandar letra',
+    descripcion: 'Tamaño del texto',
     ruta: '/mas/accesibilidad',
-    textoHablar: 'Accesibilidad. Tamaño de texto y buscar actualizaciones de la aplicación.',
+    textoHablar: 'Agrandar letra. Elegí si querés el texto más grande en toda la aplicación.',
   },
 ];
 
@@ -78,7 +70,7 @@ export default function MasScreen() {
         titulo="Más"
         mostrarVolver
         tituloGrande
-        textoHablar="Más opciones: Clima, Tutoriales, Agenda, Sugerencias, y Accesibilidad."
+        textoHablar="Más opciones: Clima, Tutoriales, Sugerencias, y Agrandar letra."
       />
 
       <ScrollView

@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
   fotoFallback: {
     width: '100%',
     height: '100%',
-    backgroundColor: '#66BB6A',
+    backgroundColor: '#1E88E5',
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -1,4 +1,4 @@
-// Pantalla de ajustes de accesibilidad — tamaño de texto y buscar actualizaciones
+// Pantalla "Agrandar letra" — tamaño de texto de toda la app (las actualizaciones son automáticas)
 import React, { useEffect, useState } from 'react';
 import {
   View,
@@ -6,8 +6,6 @@ import {
   TouchableOpacity,
   ScrollView,
   StyleSheet,
-  ActivityIndicator,
-  Alert,
   Platform,
 } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -18,13 +16,10 @@ import { useAccesibilidad, getEscala, type TamanoTexto } from '@/context/Accesib
 import { Colors } from '@/constants/Colors';
 import { Typography } from '@/constants/Typography';
 import { Spacing } from '@/constants/Spacing';
-import { aplicarActualizacion, buscarActualizacionWeb, versionDelBuildWeb } from '@/pwa/serviceWorker';
+import { versionDelBuildWeb } from '@/pwa/serviceWorker';
 
-// Muestra qué versión del código está corriendo y permite forzar la
-// búsqueda/descarga de una actualización a mano. Se agregó porque varias
-// veces se publicó un fix por `eas update` y no había forma de confirmar,
-// mirando el celular, si ese update había llegado a bajarse y aplicarse —
-// solo quedaba "cerrá la app un par de veces y fijate" sin certeza real.
+// Muestra qué versión del código está corriendo (solo informativo: las actualizaciones se
+// buscan y se aplican solas — ver hooks/useActualizacionAutomatica.ts y pwa/serviceWorker.ts).
 function infoActualizacion(): { canal: string; id: string; fecha: string } {
   const canal = Updates.channel || '—';
   if (!Updates.isEmbeddedLaunch && Updates.updateId) {
@@ -45,7 +40,6 @@ export default function AccesibilidadScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { config, setTamanoTexto } = useAccesibilidad();
-  const [buscando, setBuscando] = useState(false);
   const [versionWeb, setVersionWeb] = useState<string | null>(null);
   const info = Platform.OS === 'web'
     ? { canal: 'web', id: versionWeb ?? '—', fecha: '—' }
@@ -54,56 +48,6 @@ export default function AccesibilidadScreen() {
   useEffect(() => {
     if (Platform.OS === 'web') void versionDelBuildWeb().then(setVersionWeb);
   }, []);
-
-  const buscarActualizacionEnWeb = async () => {
-    setBuscando(true);
-    try {
-      const resultado = await buscarActualizacionWeb();
-      if (resultado === 'hay-nueva') {
-        Alert.alert('¡Hay una versión nueva!', 'La aplicación se va a reiniciar para usarla.', [
-          { text: 'Actualizar ahora', onPress: aplicarActualizacion },
-        ]);
-      } else if (resultado === 'al-dia') {
-        Alert.alert('Ya estás al día', 'No hay ninguna actualización nueva — esta es la última versión.');
-      } else {
-        Alert.alert('No disponible', 'Las actualizaciones automáticas solo funcionan en la versión publicada (no en modo desarrollo).');
-      }
-    } catch {
-      Alert.alert('No se pudo buscar la actualización', 'Revisá tu conexión a internet e intentá de nuevo.');
-    } finally {
-      setBuscando(false);
-    }
-  };
-
-  const buscarActualizacion = async () => {
-    if (Platform.OS === 'web') {
-      await buscarActualizacionEnWeb();
-      return;
-    }
-    if (__DEV__) {
-      Alert.alert('No disponible', 'Buscar actualizaciones solo funciona en la app instalada (APK), no en modo desarrollo.');
-      return;
-    }
-    setBuscando(true);
-    try {
-      const resultado = await Updates.checkForUpdateAsync();
-      if (!resultado.isAvailable) {
-        Alert.alert('Ya estás al día', 'No hay ninguna actualización nueva — esta es la última versión.');
-        return;
-      }
-      await Updates.fetchUpdateAsync();
-      Alert.alert(
-        '¡Hay una actualización nueva!',
-        'Se descargó. La app se va a reiniciar ahora para aplicarla.',
-        [{ text: 'OK', onPress: () => { void Updates.reloadAsync(); } }],
-      );
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Error desconocido';
-      Alert.alert('No se pudo buscar la actualización', msg);
-    } finally {
-      setBuscando(false);
-    }
-  };
 
   return (
     <View style={styles.root}>
@@ -118,7 +62,7 @@ export default function AccesibilidadScreen() {
         >
           <Ionicons name="arrow-back" size={26} color={Colors.text.onDark} />
         </TouchableOpacity>
-        <Text style={styles.headerTitulo}>Accesibilidad</Text>
+        <Text style={styles.headerTitulo}>Agrandar letra</Text>
       </View>
 
       <ScrollView
@@ -165,7 +109,7 @@ export default function AccesibilidadScreen() {
         </View>
 
         {/* ── Actualizaciones ── */}
-        <Text style={styles.seccionTitulo}>Actualizaciones</Text>
+        <Text style={styles.seccionTitulo}>Versión de la aplicación</Text>
         <View style={styles.card}>
           <View style={styles.updateInfoBox}>
             <Text style={styles.updateInfoLinea}>Canal: <Text style={styles.updateInfoValor}>{info.canal}</Text></Text>
@@ -174,23 +118,6 @@ export default function AccesibilidadScreen() {
               <Text style={styles.updateInfoLinea}>Publicada: <Text style={styles.updateInfoValor}>{info.fecha}</Text></Text>
             )}
           </View>
-          <View style={styles.divisor} />
-          <TouchableOpacity
-            style={styles.buscarUpdateBtn}
-            onPress={buscarActualizacion}
-            disabled={buscando}
-            accessibilityRole="button"
-            accessibilityLabel="Buscar actualización"
-          >
-            {buscando ? (
-              <ActivityIndicator color={Colors.brand.primary} />
-            ) : (
-              <>
-                <Ionicons name="cloud-download-outline" size={22} color={Colors.brand.primary} />
-                <Text style={styles.buscarUpdateBtnTexto}>Buscar actualización</Text>
-              </>
-            )}
-          </TouchableOpacity>
         </View>
 
       </ScrollView>
@@ -324,13 +251,4 @@ const styles = StyleSheet.create({
   updateInfoBox: { padding: Spacing.lg, gap: 4 },
   updateInfoLinea: { fontSize: Typography.size.sm, color: Colors.text.secondary },
   updateInfoValor: { fontWeight: Typography.weight.semibold, color: Colors.text.primary },
-  buscarUpdateBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Spacing.sm,
-    paddingVertical: Spacing.lg,
-    minHeight: 56,
-  },
-  buscarUpdateBtnTexto: { fontSize: Typography.size.md, fontWeight: Typography.weight.bold, color: Colors.brand.primary },
 });

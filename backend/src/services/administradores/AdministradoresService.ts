@@ -45,8 +45,8 @@ export async function cambiarRol(user: AuthUser, id: string, rol: repo.RolUsuari
   }
 
   if (!(await repo.actualizarRol(id, rol, institucionAcotada(user)))) throw new HttpError(StatusCodes.NOT_FOUND, 'Usuario no encontrado.');
-  // Los permisos por módulo acompañan al acceso: quien entra al backoffice arranca con lo mínimo
-  // (ver el Dashboard) y quien sale pierde todo. El Super Admin después ajusta desde Accesos.
+  // Los permisos por módulo acompañan al acceso: quien entra al backoffice arranca con los de la cuenta plantilla
+  // (ver AccessService.USUARIO_PLANTILLA_PERMISOS) y quien sale pierde todo. El Super Admin después ajusta desde Accesos.
   if (rol === 'residente') await accessService.quitarPermisos(id);
   else await accessService.darPermisosIniciales(user, id);
   await auditService.registrarAuditoria(user, {

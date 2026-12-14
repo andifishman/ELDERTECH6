@@ -14,14 +14,8 @@ export const PANTALLA_A_RUTA: Record<string, string> = {
   radio: '/mas/radio',
   pedidos: '/mas/pedidos',
   hablemos: '/mas/hablemos',
-  agenda: '/agenda',
   novedades: '/novedades',
 };
-
-export const AGENDA_ACCION_MARCAR_REALIZADO = 'marcar-realizado';
-
-/** Las categorías con botones de acción no existen en Web Push de iOS — no hay nada que registrar. */
-export async function registrarCategoriasNotificacion(): Promise<void> {}
 
 /**
  * Registro SILENCIOSO al iniciar sesión: solo devuelve token si la persona YA activó los

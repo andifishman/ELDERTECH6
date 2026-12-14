@@ -18,7 +18,6 @@ describe('detectarPedidoDeIr', () => {
     ['donde estan los tutoriales', 'tutoriales'],
     ['como entro a los juegos', 'juegos'],
     ['llevame al clima', 'clima'],
-    ['como hago para ver mis recordatorios', 'agenda'],
     ['donde estan las novedades', 'novedades'],
     ['como agrando la letra... donde esta la letra grande', 'accesibilidad'],
   ])('"%s" → %s', (mensaje, id) => {
@@ -45,7 +44,7 @@ describe('seccionesMencionadas', () => {
 describe('rutas del catálogo', () => {
   it('acepta las secciones nuevas y traduce alias', () => {
     expect(esRutaValida('/mas/juegos')).toBe(true);
-    expect(esRutaValida('/agenda')).toBe(true);
+    expect(esRutaValida('/agenda')).toBe(false);
     expect(normalizarRuta('/juegos')).toBe('/mas/juegos');
     expect(normalizarRuta('/horarios-hogar')).toBe('/horarios');
   });
@@ -123,7 +122,7 @@ describe('corregirCaminos', () => {
     const { corregirCaminos } = await import('./secciones');
     const ok = '1. Tocá el botón naranja "Más".\n2. Ahí tocá la tarjeta "Tutoriales".';
     expect(corregirCaminos(ok)).toBe(ok);
-    const ok2 = 'Tocá el botón naranja "Más" y después la tarjeta "Agenda".';
+    const ok2 = 'Tocá el botón naranja "Más" y después la tarjeta "Clima".';
     expect(corregirCaminos(ok2)).toBe(ok2);
   });
 

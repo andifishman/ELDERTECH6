@@ -84,10 +84,10 @@ ELDERTECH6/
 ## Navegación
 - **Stack navigation** con Expo Router v4 — NO hay tabs
 - Flujo: Home → Horarios → Detalle actividad
-- Flujo: Home → Hablemos (incluye las conversaciones con familiares, con etiqueta "Familia"; la ruta `/mas/familia/[vinculoId]` es la conversación)
+- Flujo: Home → Chat Ledor, ruta `/mas/hablemos` (incluye las conversaciones con familiares, con etiqueta "Familia"; la ruta `/mas/familia/[vinculoId]` es la conversación)
 - Flujo: Home → Juegos (la ruta sigue siendo `/mas/juegos`)
 - Flujo: Home → Radio (botón celeste; la ruta sigue siendo `/mas/radio`)
-- Flujo: Home → Más → Clima / Tutoriales (ruta `/articulos`) / Agenda / Sugerencias / Accesibilidad
+- Flujo: Home → Más → Clima / Tutoriales (ruta `/articulos`) / Sugerencias / Agrandar letra (ruta `/mas/accesibilidad`). La Agenda se sacó de la app (dic 2026; el módulo del backend sigue, sin pantalla ni cron). Nombres visibles: Asistente → "IA" / "Inteligencia artificial", Hablemos → "Chat Ledor", Novedades → "Esta semana" (las rutas no cambian)
 - Si se mueve una sección de lugar, actualizar también la guía (`src/constants/comoUsarContenido.ts`) y el catálogo del asistente (`backend/src/services/assistant/secciones.ts`)
 
 ## Estado global

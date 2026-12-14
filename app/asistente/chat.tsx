@@ -454,7 +454,7 @@ export default function ChatAsistenteScreen() {
 
         <View style={styles.headerInfo}>
           <Text style={styles.headerAvatar}>🤖</Text>
-          <Text style={styles.headerTitulo}>Asistente</Text>
+          <Text style={styles.headerTitulo}>IA</Text>
         </View>
 
         {/* Historial */}

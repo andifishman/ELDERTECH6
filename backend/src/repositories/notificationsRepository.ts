@@ -219,6 +219,20 @@ export const listarProgramadasVencidas = withRepoLogging('notificationsRepositor
   return (data ?? []) as Notification[];
 });
 
+/** Fecha (ISO) del último envío de una notificación con ese título en la institución, o null si nunca hubo. */
+export const ultimoEnvioPorTitulo = withRepoLogging('notificationsRepository', 'ultimoEnvioPorTitulo', async (organizacionId: string, titulo: string): Promise<string | null> => {
+  const { data, error } = await getSupabaseAdmin()
+    .from('notifications')
+    .select('created_at')
+    .eq('organizacion_id', organizacionId)
+    .eq('titulo', titulo)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw new Error(`Error al buscar el último aviso periódico: ${error.message}`);
+  return (data as { created_at: string } | null)?.created_at ?? null;
+});
+
 // ─── Destinatarios (fanout) ──────────────────────────────────────────────────────
 
 export const crearDestinatarios = withRepoLogging('notificationsRepository', 'crearDestinatarios', async (

@@ -1,4 +1,4 @@
-//pantalla principal (home) con el menu de accesos directos — Actividades, Llamar, Radio, Asistente, Juegos, Hablemos, Más
+//pantalla principal (home) con el menu de accesos directos — Actividades, Contactos, Radio, IA, Juegos, Chat Ledor, Más
 import { RUTA_HORARIOS } from '@/constants/features';
 import { useRouter, type Href } from 'expo-router';
 import { Colors } from '@/constants/Colors';
@@ -48,12 +48,12 @@ const menuItems: MenuItem[] = [
     id: 'llamar',
     route: '/llamar',
     icon: '📞',
-    label: 'Llamar',
-    subtitle: 'Contactar a personas',
-    color: '#66BB6A',
-    iconBg: '#A5D6A7',
+    label: 'Contactos',
+    subtitle: 'Escribir por WhatsApp',
+    color: '#1E88E5',
+    iconBg: '#90CAF9',
     size: 'medium',
-    audio: 'Llamar. Desde acá podés llamar o escribirle por WhatsApp a tu familia y amigos.',
+    audio: 'Contactos. Desde acá podés escribirle por WhatsApp a tu familia y amigos.',
   },
   {
     id: 'radio',
@@ -70,12 +70,12 @@ const menuItems: MenuItem[] = [
     id: 'asistente',
     route: '/asistente',
     icon: '🤖',
-    label: 'Asistente',
-    subtitle: 'Asistente personal para ayudas',
-    color: '#42A5F5',
-    iconBg: '#90CAF9',
+    label: 'IA',
+    subtitle: 'Inteligencia artificial: asistente personal para ayudas',
+    color: '#66BB6A',
+    iconBg: '#A5D6A7',
     size: 'medium',
-    audio: 'Asistente. Podés hacerle preguntas y te va a responder de forma simple y clara.',
+    audio: 'Inteligencia artificial. Podés hacerle preguntas y te va a responder de forma simple y clara.',
   },
   {
     id: 'juegos',
@@ -92,12 +92,12 @@ const menuItems: MenuItem[] = [
     id: 'hablemos',
     route: '/mas/hablemos',
     icon: '💬',
-    label: 'Hablemos',
+    label: 'Chat Ledor',
     subtitle: 'Mandale mensajes a otros residentes',
     color: Colors.brand.primary,
     iconBg: Colors.brand.primarySoft,
     size: 'medium',
-    audio: 'Hablemos. Mandá mensajes de texto o de voz a otros residentes.',
+    audio: 'Chat Ledor. Mandá mensajes de texto o de voz a otros residentes.',
   },
   {
     id: 'mas',
@@ -108,7 +108,7 @@ const menuItems: MenuItem[] = [
     color: '#FFA726',
     iconBg: '#FFCC80',
     size: 'medium',
-    audio: 'Más opciones. Acá encontrás el clima, los tutoriales para aprender a usar el celular, tu agenda, sugerencias y accesibilidad.',
+    audio: 'Más opciones. Acá encontrás el clima, los tutoriales para aprender a usar el celular, sugerencias, y cómo agrandar la letra.',
   },
 ];
 
@@ -142,11 +142,11 @@ function BotonParlante({ item, onPress, compacto = false, angosto = false }: { i
   );
 }
 
-//botón "Novedades" arriba de la fecha — abre las noticias de la residencia y avisa cuántas no se leyeron
+//botón "Esta semana" (las novedades) arriba de la fecha — abre las noticias de la residencia y avisa cuántas no se leyeron
 function BotonNovedades({ onPress, onEscuchar, angosto }: { onPress: () => void; onEscuchar: (texto: string) => void; angosto: boolean }) {
   const sinLeer = useNovedadesSinLeer();
   const detalle = sinLeer === 0 ? 'Sin novedades nuevas' : sinLeer === 1 ? '1 novedad nueva' : `${sinLeer} novedades nuevas`;
-  const audio = `Novedades. Acá te enterás de las noticias de la residencia. ${sinLeer === 0 ? 'No tenés novedades nuevas.' : `Tenés ${detalle}.`}`;
+  const audio = `Esta semana. Acá te enterás de las noticias de la residencia. ${sinLeer === 0 ? 'No tenés novedades nuevas.' : `Tenés ${detalle}.`}`;
 
   return (
     <TouchableOpacity
@@ -154,7 +154,7 @@ function BotonNovedades({ onPress, onEscuchar, angosto }: { onPress: () => void;
       onPress={onPress}
       activeOpacity={0.8}
       accessibilityRole="button"
-      accessibilityLabel={`Novedades. ${detalle}`}
+      accessibilityLabel={`Esta semana. ${detalle}`}
     >
       <View style={[styles.novedadesIcono, angosto && styles.novedadesIconoAngosto]}>
         <Image
@@ -165,7 +165,7 @@ function BotonNovedades({ onPress, onEscuchar, angosto }: { onPress: () => void;
         />
       </View>
       <View style={styles.novedadesTextos}>
-        <Text style={styles.novedadesLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>Novedades</Text>
+        <Text style={styles.novedadesLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>Esta semana</Text>
         {sinLeer > 0 ? (
           <View style={styles.novedadesBadge}>
             <Text style={styles.novedadesBadgeTexto}>{detalle}</Text>
@@ -179,7 +179,7 @@ function BotonNovedades({ onPress, onEscuchar, angosto }: { onPress: () => void;
         onPress={() => onEscuchar(audio)}
         activeOpacity={0.7}
         accessibilityRole="button"
-        accessibilityLabel="Escuchar qué es Novedades"
+        accessibilityLabel="Escuchar qué es Esta semana"
         hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
       >
         <Text style={styles.parlanteIcon}>🔊</Text>
@@ -487,7 +487,7 @@ const styles = StyleSheet.create({
   },
   mediumCardIcon: { fontSize: 26 },
   mediumCardLabel: { fontSize: 29, fontWeight: 'bold', color: '#FFFFFF' },
-  // 3 columnas en un ancho justo (tablet en vertical): el nombre más largo ("Asistente", "Hablemos") tiene que entrar entero
+  // 3 columnas en un ancho justo (tablet en vertical): el nombre más largo ("Chat Ledor") tiene que entrar entero
   mediumCardLabelAngosta: { fontSize: 22 },
 
   // Celular: 3 columnas en ~110 px de tarjeta — todo se achica para que ícono + parlante + nombre entren

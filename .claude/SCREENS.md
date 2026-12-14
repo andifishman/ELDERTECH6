@@ -14,7 +14,7 @@
 | Artículos | 🔲 Pendiente | - |
 | Asistente | 🔲 Pendiente | - |
 | Juegos | ✅ Implementada | `app/mas/juegos/` (se entra desde la Home, no desde Más) |
-| Agenda | ✅ Implementada | `app/agenda/` (se entra desde Más) |
+| Agenda | ❌ Eliminada de la app (dic 2026) | — |
 
 ## Pantallas implementadas
 
@@ -65,7 +65,9 @@
 
 ## Pantallas pendientes
 
-### Llamar
+### Contactos (antes "Llamar")
+> Ya no hay llamada telefónica (al exterior se cobraba): la ficha del contacto solo abre WhatsApp. La ruta sigue siendo `/llamar`.
+
 - FlatList de contactos del residente (tabla `contactos`)
 - Ordenados por `orden ASC`
 - Botones: llamar por teléfono, WhatsApp

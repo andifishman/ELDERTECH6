@@ -176,7 +176,7 @@ export function SeleccionarContactoModal({
           <Text style={styles.itemNombre} numberOfLines={1}>{item.nombre}</Text>
           <Text style={styles.itemTel} numberOfLines={1}>{item.telefonoOriginal}</Text>
         </View>
-        <Ionicons name="add-circle" size={32} color="#66BB6A" />
+        <Ionicons name="add-circle" size={32} color="#1E88E5" />
       </TouchableOpacity>
     );
   }
@@ -229,7 +229,7 @@ export function SeleccionarContactoModal({
         {/* Contenido */}
         {cargando ? (
           <View style={styles.estadoCentro}>
-            <ActivityIndicator size="large" color="#66BB6A" />
+            <ActivityIndicator size="large" color="#1E88E5" />
             <Text style={styles.estadoTexto}>Cargando contactos...</Text>
           </View>
         ) : permisoDenegado ? (
@@ -346,7 +346,7 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: '#66BB6A',
+    backgroundColor: '#1E88E5',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -391,7 +391,7 @@ const styles = StyleSheet.create({
     lineHeight: 26,
   },
   btnPermiso: {
-    backgroundColor: '#66BB6A',
+    backgroundColor: '#1E88E5',
     borderRadius: Spacing.radius.lg,
     paddingHorizontal: Spacing.xxxl,
     paddingVertical: Spacing.lg,

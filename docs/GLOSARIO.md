@@ -11,12 +11,12 @@ nuevo, usá el nombre en español del dominio y sumalo acá.**
 | Actividades | `activities` | `horarios`, `actividades` | `horarios` ("Actividades" en el menú) | `/api/activities` |
 | Asistente | `assistant` | `asistente` | `asistente` | `/api/assistant` |
 | Tutoriales / ¿Cómo usar? | `tutorials` | `como-usar`, `tutoriales` | `tutoriales` | `/api/tutorials` |
-| Contactos (Llamar) | `contacts` | `llamar`, `contactos` | — | `/api/contacts` |
+| Contactos (antes Llamar; solo abre WhatsApp) | `contacts` | `llamar`, `contactos` | — | `/api/contacts` |
 | Clima | `weather` | `mas/clima` | — | `/api/weather` |
 | Radio | `radio` | `mas/radio` | — | `/api/radio` |
 | Juegos | `games` | `mas/juegos` | `juegos` | `/api/games` |
 | Hablemos (chat) | `hablemos` | `mas/hablemos` | — | `/api/hablemos` |
-| Agenda | `agenda` | `agenda` | — | `/api/agenda` |
+| Agenda (sacada de la app; el backend sigue) | `agenda` | — | — | `/api/agenda` |
 | Novedades | `novedades` | `novedades` | `novedades` | `/api/novedades` |
 | Grupos | `grupos` | — | `grupos` | `/api/admin/grupos` |
 | Accesos (permisos por módulo) | `access` | — | `accesos` | `/api/admin/accesos` |

@@ -1,6 +1,7 @@
 import { logger } from '../../logging/logger';
 import * as notifRepo from '../../repositories/notificationsRepository';
 import * as deviceTokensRepo from '../../repositories/deviceTokensRepository';
+import * as organizacionesRepo from '../../repositories/organizacionesRepository';
 import * as activitiesService from '../activities/ActivitiesService';
 import { getPushReceipts } from '../../providers/notifications/ExpoPushProvider';
 import { ejecutarEnvio } from './NotificationsAdminService';
@@ -132,11 +133,67 @@ export async function procesarRecordatoriosActividades(): Promise<{ enviados: nu
   return { enviados };
 }
 
+// ─── Aviso periódico de la app ──────────────────────────────────────────────────
+// "Cada tanto" llega un aviso invitando a abrir la app, sin que nadie tenga que programarlo.
+// Es sin estado propio: se mira cuándo salió el último y, si pasaron los días configurados y
+// estamos en horario de día (hora Argentina), se manda a todos los residentes de cada institución.
+const TITULO_AVISO_PERIODICO = '👋 ElderTech te espera';
+const MENSAJES_AVISO_PERIODICO = [
+  'Entrá a ver qué hay para esta semana: actividades, novedades y más.',
+  '¿Cómo andás hoy? Pasá por la app: te esperan los juegos, la radio y el clima.',
+  'Si querés charlar con alguien, entrá a Chat Ledor. Y para cualquier duda, estoy en IA.',
+  'Tus contactos están a un toque. Entrá y mandales un mensaje por WhatsApp.',
+];
+const DIAS_ENTRE_AVISOS = 2;
+const HORA_DESDE_AR = 11;
+const HORA_HASTA_AR = 19;
+
+function horaArgentina(ahora: Date): number {
+  return (ahora.getUTCHours() + 24 - 3) % 24;
+}
+
+/** Manda el aviso periódico a cada institución activa si ya toca. Corre en cada pasada del cron (cada 5 min). */
+export async function procesarAvisoPeriodico(ahora: Date = new Date()): Promise<{ enviados: number }> {
+  const hora = horaArgentina(ahora);
+  if (hora < HORA_DESDE_AR || hora >= HORA_HASTA_AR) return { enviados: 0 };
+
+  const organizaciones = await organizacionesRepo.listarActivas();
+  let enviados = 0;
+  for (const org of organizaciones) {
+    try {
+      const ultimo = await notifRepo.ultimoEnvioPorTitulo(org.id, TITULO_AVISO_PERIODICO);
+      // Margen de 1 h para que el horario no se corra un día entero por unos minutos de diferencia.
+      if (ultimo && ahora.getTime() - new Date(ultimo).getTime() < (DIAS_ENTRE_AVISOS * 24 - 1) * 3_600_000) continue;
+
+      const indice = Math.floor(ahora.getTime() / (DIAS_ENTRE_AVISOS * 86_400_000)) % MENSAJES_AVISO_PERIODICO.length;
+      const notification = await notifRepo.crear(
+        org.id,
+        null,
+        {
+          titulo: TITULO_AVISO_PERIODICO,
+          mensaje: MENSAJES_AVISO_PERIODICO[indice] ?? MENSAJES_AVISO_PERIODICO[0]!,
+          tipo: 'general',
+          destino_tipo: 'todos',
+          programacion_tipo: 'instantanea',
+          pantalla_destino: 'home',
+        },
+        'enviando',
+      );
+      await ejecutarEnvio(notification);
+      enviados += 1;
+    } catch (err) {
+      logger.error('[notificaciones] error en el aviso periódico', { organizacion: org.id, error: err instanceof Error ? err.message : String(err) });
+    }
+  }
+  return { enviados };
+}
+
 export async function procesarTodo() {
-  const [programadas, recibos, recordatorios] = await Promise.all([
+  const [programadas, recibos, recordatorios, avisoPeriodico] = await Promise.all([
     procesarProgramadas(),
     procesarRecibos(),
     procesarRecordatoriosActividades(),
+    procesarAvisoPeriodico(),
   ]);
-  return { programadas, recibos, recordatorios };
+  return { programadas, recibos, recordatorios, avisoPeriodico };
 }

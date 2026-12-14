@@ -104,6 +104,14 @@ export async function otorgarPermisosIniciales(usuarioId: string, actorId: strin
   if (error) throw new Error(`Error al otorgar permisos iniciales: ${error.message}`);
 }
 
+/** Permisos de la cuenta con ese username (sin distinguir mayúsculas). Lista vacía si no existe o no tiene ninguno. */
+export async function obtenerPermisosPorUsername(username: string): Promise<PermisoModulo[]> {
+  const { data: perfil, error } = await getSupabaseAdmin().from('perfiles_usuario').select('id').ilike('username', username).limit(1).maybeSingle();
+  if (error) throw new Error(`Error al buscar el usuario "${username}": ${error.message}`);
+  if (!perfil) return [];
+  return obtenerPermisosUsuario((perfil as { id: string }).id);
+}
+
 export interface PerfilBackoffice {
   id: string;
   username: string;

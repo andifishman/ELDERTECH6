@@ -34,7 +34,6 @@ const ALIAS_RUTAS: Record<string, string> = {
   '/sugerencias': '/mas/pedidos',
   '/pedidos': '/mas/pedidos',
   '/accesibilidad': '/mas/accesibilidad',
-  '/recordatorios': '/agenda',
 };
 
 export function normalizarRuta(ruta: string): string {
